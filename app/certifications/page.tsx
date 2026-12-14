@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import Link from 'next/link';
+import fs from 'node:fs';
+import path from 'node:path';
 import { Metadata } from 'next';
 import CertificationsSection from '@/components/sections/CertificationSection';
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     siteName: 'Amir Aliu Portfolio',
     images: [
       {
-        url: 'https://amiraliu.vercel.app/og?title=Certifications%20-%20Amir%20Aliu&description=Browse%20my%20certifications%20across%20cybersecurity%2C%20support%2C%20and%20professional%20training',
+        url: 'https://amiraliu.vercel.app/og?title=Certifications%20%7C%20Amir%20Aliu&description=Browse%20my%20certifications%20across%20cybersecurity%2C%20support%2C%20and%20professional%20training',
         width: 1200,
         height: 630,
         alt: 'Amir Aliu Certifications',
@@ -39,13 +39,23 @@ export const metadata: Metadata = {
     description:
       'A timeline of cybersecurity, CTF, and professional certifications documenting hands-on training, competitions, and practical technical growth.',
     images: [
-      'https://amiraliu.vercel.app/og?title=Certifications%20-%20Amir%20Aliu&description=Browse%20my%20certifications%20across%20cybersecurity%2C%20support%2C%20and%20professional%20training',
+      'https://amiraliu.vercel.app/og?title=Certifications%20%7C%20Amir%20Aliu&description=Browse%20my%20certifications%20across%20cybersecurity%2C%20support%2C%20and%20professional%20training',
     ],
   },
   alternates: {
     canonical: 'https://amiraliu.vercel.app/certifications',
   },
 };
+
+/** Local files the data points at but that aren't in /public, so the page can leave them out. */
+function findMissingFiles() {
+  const paths = certifications.flatMap((certification) =>
+    [certification.badgeImage, certification.certificateOne, certification.certificateTwo].filter(
+      (value): value is string => Boolean(value?.startsWith('/'))
+    )
+  );
+  return paths.filter((file) => !fs.existsSync(path.join(process.cwd(), 'public', file)));
+}
 
 export default function Page() {
   const jsonLd = {
@@ -76,17 +86,15 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
-        <header className="mb-8">
-          <h1 className="text-4xl font-semibold tracking-tight text-foreground">
-            Certifications
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            A compact timeline of cybersecurity, CTF, and professional certifications. The page highlights recent work first, then groups the full archive by year.
+      <div>
+        <header className="mb-6">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Certifications</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+            CTFs I&apos;ve competed in and courses I&apos;ve completed, with the certificates to show for them.
           </p>
         </header>
 
-        <CertificationsSection />
+        <CertificationsSection missingFiles={findMissingFiles()} />
       </div>
     </>
   );

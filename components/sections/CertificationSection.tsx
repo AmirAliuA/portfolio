@@ -1,14 +1,15 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown, ExternalLink } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BiCertification } from 'react-icons/bi';
 import { FaBookOpen } from 'react-icons/fa';
 import { SiCredly } from 'react-icons/si';
-import { BadgeSheet } from '@/components/media/BadgeSheet';
+import { MDXImageLightbox } from '@/components/mdx/MDXImageLightbox';
 import { trackEvent } from '@/lib/analytics';
-import { formatDateToDdMmYy } from '@/lib/utils';
+import { createDateFormatter } from '@/lib/dates';
 
 import {
   certifications,
@@ -31,14 +32,21 @@ const filters: Array<{ label: string; value: CertificationFilter }> = [
   { label: 'Professional', value: 'professional' },
 ];
 
+const dateFormatter = createDateFormatter({
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** createdAt is DD-MM-YYYY. */
 function parseCertificationDate(date: string): number {
-  return new Date(date.split('-').reverse().join('-')).getTime();
+  const [day, month, year] = date.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
 }
 
 function formatCertificationDate(date: string): string {
-  const parsed = new Date(date.split('-').reverse().join('-'));
-
-  return formatDateToDdMmYy(parsed);
+  return dateFormatter.format(new Date(parseCertificationDate(date)));
 }
 
 function getCategoryLabel(category: CertificationCategory): string {
@@ -47,30 +55,37 @@ function getCategoryLabel(category: CertificationCategory): string {
 
 function getCategoryClassName(category: CertificationCategory): string {
   return category === 'ctf'
-    ? 'border-foreground/20 bg-foreground text-background'
-    : 'border-border bg-muted/40 text-foreground';
+    ? 'border-foreground bg-foreground text-background'
+    : 'border-border text-muted-foreground';
 }
 
-function CertificationsSection() {
+const detailLinkClass =
+  'inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground';
+
+function CertificationsSection({ missingFiles = [] }: { missingFiles?: string[] }) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState<CertificationFilter>('all');
 
-  const sortedCerts = useMemo<CertificationItem[]>(
-    () =>
-      [...certifications]
-        .map((certification) => {
-          const timestamp = parseCertificationDate(certification.createdAt);
+  const sortedCerts = useMemo<CertificationItem[]>(() => {
+    // Leave out files the data points at that aren't actually in /public.
+    const exists = (file?: string) => (file && !missingFiles.includes(file) ? file : undefined);
 
-          return {
-            ...certification,
-            category: getCertificationCategory(certification),
-            timestamp,
-            year: new Date(timestamp).getFullYear().toString(),
-          };
-        })
-        .sort((a, b) => b.timestamp - a.timestamp),
-    []
-  );
+    return [...certifications]
+      .map((certification) => {
+        const timestamp = parseCertificationDate(certification.createdAt);
+
+        return {
+          ...certification,
+          badgeImage: exists(certification.badgeImage),
+          certificateOne: exists(certification.certificateOne),
+          certificateTwo: exists(certification.certificateTwo),
+          category: getCertificationCategory(certification),
+          timestamp,
+          year: new Date(timestamp).getUTCFullYear().toString(),
+        };
+      })
+      .sort((a, b) => b.timestamp - a.timestamp);
+  }, [missingFiles]);
 
   const counts = useMemo(() => {
     const categoryCounts: Record<CertificationFilter, number> = {
@@ -90,8 +105,6 @@ function CertificationsSection() {
     if (activeFilter === 'all') return sortedCerts;
     return sortedCerts.filter((certification) => certification.category === activeFilter);
   }, [activeFilter, sortedCerts]);
-
-  const featuredCerts = useMemo(() => sortedCerts.slice(0, 3), [sortedCerts]);
 
   const groupedCerts = useMemo(() => {
     return filteredCerts.reduce<Array<{ year: string; items: CertificationItem[] }>>(
@@ -125,16 +138,16 @@ function CertificationsSection() {
     <section className="mx-auto max-w-3xl">
       <div className="mb-8 grid grid-cols-3 overflow-hidden rounded-md border border-border/70 text-center">
         <div className="border-r border-border/70 px-3 py-3">
-          <div className="font-mono text-lg text-foreground">{counts.all}</div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Total</div>
+          <div className="tabular-nums text-lg font-medium text-foreground">{counts.all}</div>
+          <div className="text-xs text-muted-foreground">Total</div>
         </div>
         <div className="border-r border-border/70 px-3 py-3">
-          <div className="font-mono text-lg text-foreground">{counts.ctf}</div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">CTF</div>
+          <div className="tabular-nums text-lg font-medium text-foreground">{counts.ctf}</div>
+          <div className="text-xs text-muted-foreground">CTF</div>
         </div>
         <div className="px-3 py-3">
-          <div className="font-mono text-lg text-foreground">{counts.professional}</div>
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Professional</div>
+          <div className="tabular-nums text-lg font-medium text-foreground">{counts.professional}</div>
+          <div className="text-xs text-muted-foreground">Professional</div>
         </div>
       </div>
 
@@ -151,15 +164,16 @@ function CertificationsSection() {
                 : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground'
             }`}
           >
-            {filter.label} <span className="text-[11px] opacity-70">{counts[filter.value]}</span>
+            {filter.label} <span className="tabular-nums text-xs opacity-70">{counts[filter.value]}</span>
           </button>
         ))}
       </div>
 
+      <MDXImageLightbox>
       <div className="space-y-10">
         {groupedCerts.map((group) => (
           <div key={group.year} className="grid gap-4 sm:grid-cols-[72px_1fr]">
-            <div className="font-mono text-sm text-muted-foreground">{group.year}</div>
+            <div className="tabular-nums text-sm font-medium text-muted-foreground">{group.year}</div>
 
             <div className="divide-y divide-border/40 border-l border-border/60 pl-5">
               {group.items.map((certification, index) => {
@@ -186,7 +200,7 @@ function CertificationsSection() {
                         <div className="mb-2 flex flex-wrap items-center gap-2">
                           <h3 className="font-medium text-foreground">{certification.title}</h3>
                           <span
-                            className={`shrink-0 border px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide ${getCategoryClassName(
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none ${getCategoryClassName(
                               certification.category
                             )}`}
                           >
@@ -202,13 +216,13 @@ function CertificationsSection() {
                           {certification.badge.slice(0, 4).map((badge) => (
                             <span
                               key={badge}
-                              className="bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground/75"
+                              className="rounded-sm bg-muted/40 px-1.5 py-0.5 text-[11px] text-muted-foreground"
                             >
                               {badge}
                             </span>
                           ))}
                           {certification.badge.length > 4 && (
-                            <span className="px-1 font-mono text-[10px] text-muted-foreground/50">
+                            <span className="px-1 tabular-nums text-[11px] text-muted-foreground/60">
                               +{certification.badge.length - 4}
                             </span>
                           )}
@@ -216,7 +230,7 @@ function CertificationsSection() {
                       </button>
 
                       <div className="flex shrink-0 items-center gap-3">
-                        <span className="hidden items-center gap-1.5 font-mono text-xs text-muted-foreground/60 md:flex">
+                        <span className="hidden items-center gap-1.5 tabular-nums text-xs text-muted-foreground md:flex">
                           <Calendar className="h-3 w-3" />
                           {formatCertificationDate(certification.createdAt)}
                         </span>
@@ -252,10 +266,17 @@ function CertificationsSection() {
                         >
                           <div className="space-y-6 px-2 pb-6 pt-1">
                             {certification.badgeImage && (
-                              <div className="flex justify-start">
-                                <BadgeSheet
-                                  title={certification.title}
-                                  image={certification.badgeImage}
+                              // Click opens the full screen viewer from MDXImageLightbox.
+                              <div className="inline-flex max-w-full rounded-md border border-border bg-muted/40 p-3">
+                                <Image
+                                  src={certification.badgeImage}
+                                  alt={certification.title}
+                                  width={0}
+                                  height={0}
+                                  sizes="(min-width: 768px) 560px, 90vw"
+                                  unoptimized={certification.badgeImage.endsWith('.svg')}
+                                  loading="eager"
+                                  className="h-auto max-h-72 w-auto max-w-full rounded-sm"
                                 />
                               </div>
                             )}
@@ -264,11 +285,15 @@ function CertificationsSection() {
                               {certification.description}
                             </p>
 
+                            {/* The date sits in the row on larger screens. */}
+                            <p className="flex items-center gap-1.5 tabular-nums text-xs text-muted-foreground md:hidden">
+                              <Calendar className="h-3 w-3" />
+                              {formatCertificationDate(certification.createdAt)}
+                            </p>
+
                             {certification.skills.length > 0 && (
                               <div className="space-y-3">
-                                <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
-                                  Skills Covered
-                                </h4>
+                                <h4 className="text-sm font-medium text-foreground">Skills covered</h4>
                                 <ul className="grid gap-2">
                                   {certification.skills.map((skill) => (
                                     <li
@@ -283,15 +308,13 @@ function CertificationsSection() {
                               </div>
                             )}
 
-                          <div className="space-y-3">
-                              <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
-                                Areas
-                              </h4>
+                            <div className="space-y-3">
+                              <h4 className="text-sm font-medium text-foreground">Areas</h4>
                               <div className="flex flex-wrap gap-2">
                                 {certification.badge.map((badge) => (
                                   <span
                                     key={badge}
-                                    className="rounded-sm bg-muted/50 px-2 py-1 font-mono text-xs text-muted-foreground"
+                                    className="rounded-sm bg-muted/50 px-2 py-1 text-xs text-muted-foreground"
                                   >
                                     {badge}
                                   </span>
@@ -300,6 +323,22 @@ function CertificationsSection() {
                             </div>
 
                             <div className="flex flex-wrap items-center gap-4 pt-1">
+                              {certification.href && (
+                                <a
+                                  href={certification.href}
+                                  className={detailLinkClass}
+                                  onClick={() =>
+                                    trackEvent('certification_link_click', {
+                                      source: 'details',
+                                      type: 'writeup',
+                                      certificationId: certification.id,
+                                    })
+                                  }
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                  Writeup
+                                </a>
+                              )}
                               {certification.course &&
                                 (certification.showCourse ??
                                   certification.category === 'professional') && (
@@ -307,7 +346,7 @@ function CertificationsSection() {
                                   href={certification.course}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                  className={detailLinkClass}
                                   onClick={() =>
                                     trackEvent('certification_link_click', {
                                       source: 'details',
@@ -325,7 +364,7 @@ function CertificationsSection() {
                                   href={certification.credlyBadge}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                  className={detailLinkClass}
                                   onClick={() =>
                                     trackEvent('certification_link_click', {
                                       source: 'details',
@@ -343,7 +382,7 @@ function CertificationsSection() {
                                   href={certification.certificateOne}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                  className={detailLinkClass}
                                   onClick={() =>
                                     trackEvent('certification_link_click', {
                                       source: 'details',
@@ -361,7 +400,7 @@ function CertificationsSection() {
                                   href={certification.certificateTwo}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                                  className={detailLinkClass}
                                   onClick={() =>
                                     trackEvent('certification_link_click', {
                                       source: 'details',
@@ -371,7 +410,7 @@ function CertificationsSection() {
                                   }
                                 >
                                   <ExternalLink className="h-4 w-4" />
-                                  Secondary Certificate
+                                  Second certificate
                                 </a>
                               )}
                             </div>
@@ -386,6 +425,7 @@ function CertificationsSection() {
           </div>
         ))}
       </div>
+      </MDXImageLightbox>
 
       {filteredCerts.length === 0 && (
         <div className="mt-6 rounded-lg border border-border bg-muted/25 p-5 text-center text-sm text-muted-foreground">

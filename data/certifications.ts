@@ -35,7 +35,7 @@ function getCertificationCategory(certification: Certification): CertificationCa
 const certifications: Certification[] = [
   {
     id: 1,
-    title: 'NDG LINUX UNHATCHED ENGLISH 0723B CGA',
+    title: 'NDG Linux Unhatched',
     course: 'https://www.netacad.com/courses/linux-unhatched?courseLang=en-US',
     certificateOne: '/certifications/pdfs/professional/ndg-linux-unhatched-certificate-cisco.pdf',
     certificateTwo: '/certifications/pdfs/professional/ndg-linux-unhatched-certificate-ndg.pdf',
@@ -66,7 +66,7 @@ const certifications: Certification[] = [
     id: 2,
     title: 'Introduction to Cybersecurity',
     course: 'https://www.netacad.com/courses/introduction-to-cybersecurity?courseLang=en-US',
-    certificateOne: '/certifications/pdfs/introduction-to-cybersecurity-badge-cisco.pdf',
+    certificateOne: '/certifications/pdfs/professional/introduction-to-cybersecurity-badge-cisco.pdf',
     credlyBadge: 'https://www.credly.com/badges/0af3c054-436a-4ad2-8d92-b0f821a9c982',
     badgeImage: '/certifications/badges/introduction-to-cybersecurity.png',
     createdAt: '15-06-2024', // DD-MM-YYYY
@@ -167,7 +167,7 @@ const certifications: Certification[] = [
     badgeImage: '/certifications/badges/operating-systems-support.png',
     createdAt: '09-09-2025', // DD-MM-YYYY
     description:
-      'Foundational course on Operating Systems Support covering troubleshooting for Windows, macOS, and mobile platforms. Gained practical experience diagnosing software crashes, boot failures, performance issues, and connectivity problems. Built strong skills in software installation, system configuration, customer support, and ensuring cross-platform compatibility — preparing for entry-level IT support roles..',
+      'Foundational course on Operating Systems Support covering troubleshooting for Windows, macOS, and mobile platforms. Gained practical experience diagnosing software crashes, boot failures, performance issues, and connectivity problems. Built strong skills in software installation, system configuration, customer support, and ensuring cross-platform compatibility, preparing for entry-level IT support roles..',
     skills: [
       'Windows, macOS, and mobile OS troubleshooting',
       'Diagnosing software crashes & boot issues',
@@ -305,7 +305,7 @@ const certifications: Certification[] = [
     id: 9,
     title: 'Pre Security (New)',
     course: 'https://tryhackme.com/path/outline/presecurity',
-    certificateOne: '/certifications/pdfs/professional/THM-ZCJSNKYH7I.pdf',
+    certificateOne: '/certifications/pdfs/ctf/THM-ZCJSNKYH7I.pdf',
     credlyBadge: 'https://tryhackme.com/certificate/THM-ZCJSNKYH7I',
     badgeImage: '/certifications/badges/presecuritynew.svg',
     createdAt: '22-02-2026', // DD-MM-YYYY
@@ -348,7 +348,7 @@ const certifications: Certification[] = [
 
   {
     id: 10,
-    title: 'Love at First Breach – CTF 2026 (Participation)',
+    title: 'Love at First Breach CTF 2026 (Participation)',
     course: 'https://tryhackme.com/module/lafbctf2026',
     certificateOne: '/certifications/pdfs/ctf/THM-2M2WXJZGB9.pdf',
     credlyBadge: 'https://tryhackme.com/certificate/THM-2M2WXJZGB9',
@@ -380,7 +380,7 @@ const certifications: Certification[] = [
 
   {
     id: 11,
-    title: 'Love at First Breach – Advanced Track (Completion)',
+    title: 'Love at First Breach Advanced Track (Completion)',
     course: 'https://tryhackme.com/room/lafbctf2026-advanced',
     certificateOne: '/certifications/pdfs/ctf/THM-ENZIZNKVP1.pdf',
     credlyBadge: 'https://tryhackme.com/certificate/THM-ADV-LAFB-2026',
@@ -511,6 +511,7 @@ const certifications: Certification[] = [
     badge: [
       'CTF Competition',
       'CTF Participation',
+      '6th Place',
       'Cybersecurity Competition'
     ],
   },
@@ -551,10 +552,10 @@ const certifications: Certification[] = [
     title: 'Kosova Cyber Team (CTF Attack/Defense with Kosovo & Luxembourg)',
     course: 'https://www.linkedin.com/feed/update/urn:li:activity:7459510111787655168/',
     certificateOne: '/certifications/pdfs/ctf/KOSOVA-AD.pdf',
-    badgeImage: '/certifications/badges/KOSOVA-AD.png',
+    badgeImage: '/certifications/badges/KOSOVA-AD.webp',
     createdAt: '09-05-2026',
     description:
-      'Competed in an international Attack/Defense CTF representing Kosovo alongside a joint team with Luxembourg. Took on a blue team role — focused on defending live services under active attack while simultaneously exploiting opponent infrastructure. Wrote automated scripts to streamline flag submission, monitor service availability, and patch vulnerabilities faster than manual workflows allowed. The team secured a winning result through coordinated defense, quick patching cycles, and consistent offensive pressure.',
+      'Competed in an international Attack/Defense CTF representing Kosovo alongside a joint team with Luxembourg. Took on a blue team role, focused on defending live services under active attack while simultaneously exploiting opponent infrastructure. Wrote automated scripts to streamline flag submission, monitor service availability, and patch vulnerabilities faster than manual workflows allowed. The team secured a winning result through coordinated defense, quick patching cycles, and consistent offensive pressure.',
     skills: [
       'Attack/Defense CTF methodology',
       'Blue team defense under live attack conditions',
@@ -581,7 +582,7 @@ const certifications: Certification[] = [
     id: 18,
     title: 'BSides Prishtina 2026 CTF',
     course: 'https://ctf.bsidesprishtina.org/',
-    href: '/writeups/bsides-prishtina-2026-writeup',
+    href: '/ctf-writeups/bsides-prishtina-2026-writeup',
     certificateOne: '/certifications/pdfs/ctf/bsides-prishtina-2026.pdf',
     badgeImage: '/certifications/badges/bsides-prishtina-2026.png',
     createdAt: '25-05-2026',
@@ -615,10 +616,10 @@ const certifications: Certification[] = [
 
   {
     id: 19,
-    title: 'DEFCON Group Prishtina (DC38338) - Wireless Village Workshop #1',
+    title: 'Wireless Village Workshop #1 (DEFCON Group Prishtina, DC38338)',
     course: 'https://www.linkedin.com/company/defcon-group-prishtina/', 
-    certificateOne: '/certifications/pdfs/wireless/defcon-prishtina-wireless-village.pdf',
-    badgeImage: '/certifications/badges/defcon-prishtina-wireless-village.png',
+    certificateOne: '/certifications/pdfs/professional/defcon-prishtina-wireless-village.pdf',
+    badgeImage: '/certifications/badges/defcon-prishtina-wireless-village.webp',
     createdAt: '20-04-2026',
     description:
       'Attended the inaugural Wireless Village Workshop organized by DEFCON Group Prishtina (DC38338) at UBT Dukagjin. Focused on the fundamentals of wireless security, RF signal analysis, and hands-on methodologies for auditing and securing wireless infrastructure. Covered practical wireless exploitation concepts, packet sniffing, and defense mechanisms used to safeguard airborne networks against common over-the-air attack vectors.',
