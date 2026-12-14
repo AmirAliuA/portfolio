@@ -14,7 +14,7 @@ translationKey: "bsides-prishtina-2026-dardhat-archive"
 ---
 # Challenge Information
 
-A maintainer of the small open-source dardhat-archive project (a CLI for romanizing Albanian text) had their laptop snapshotted before they could push a clean release. Someone leaked the raw git working directory. The project itself looks unremarkable â€” but during development the maintainer experimented with a few things they decided not to ship. Surface what they thought they buried. Handout: dardhat-archive.tar.gz (static â€” no instance).
+A maintainer of the small open-source dardhat-archive project (a CLI for romanizing Albanian text) had their laptop snapshotted before they could push a clean release. Someone leaked the raw git working directory. The project itself looks unremarkable, but during development the maintainer experimented with a few things they decided not to ship. Surface what they thought they buried. Handout: dardhat-archive.tar.gz (static, no instance).
 
 ---
 # Extract the archive & trust the directory
@@ -39,7 +39,7 @@ d763e03 (HEAD -> main) test(cli): smoke-test romanize subcommand
 601db93 merge: feature/locale-data into main
 d8588a1 data: restructure locale.json to support variants
 44ac52a data: add locale.json with sq diacritic table
-b4097f5 test(reverse): passthrough behaviour pinned b1ab25d feat(reverse): stub deromanize() â€” known-lossy
+b4097f5 test(reverse): passthrough behaviour pinned b1ab25d feat(reverse): stub deromanize() - known-lossy
 dc8ca54 test: cover basic romanize cases ed3d680 feat: add CLI entrypoint f18682c feat: add romanize() core mapping de42e1b init: project scaffold
 # 13 clean commits, nothing suspicious on any branch
 ```
@@ -80,7 +80,7 @@ index 0000000..4b2a4b7
 --- /dev/null
 +++ b/NOTES.txt
 @@ -0,0 +1,9 @@
-+Private notes â€” do NOT ship.
++Private notes - do NOT ship.
 +
 +While testing the romanizer against a leaked corpus from work, I accidentally
 +embedded the upstream review token into a fixture. Pulling it out before any

@@ -1,148 +1,222 @@
-"use client";
-
 import Link from "next/link";
-import { useMemo, useState } from "react";
 
-import { formatDate } from "@/lib/utils";
-
-type ChallengeListPost = {
+export type ChallengeListPost = {
   slug: string;
   title: string;
   summary: string;
-  publishedAt: string;
   readingTime: number;
   tags: string[];
+  difficulty?: string;
+  points?: string;
+  description?: string;
 };
 
-type ChallengeListProps = {
-  posts: ChallengeListPost[];
-};
+/**
+ * Reads Difficulty and Points from the first markdown table in a writeup,
+ * e.g. "| Category | Difficulty | Points | ... |".
+ */
+export function extractChallengeStats(content: string) {
+  const rows = content
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+  if (rows.length < 3) return {};
 
-const HIDDEN_TAGS = new Set([
-  "ctf",
-  "ctf writeups",
-  "cybersecurity",
-  "security research",
-  "writeup",
-]);
+  const cells = (row: string) =>
+    row
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+  const header = cells(rows[0]).map((cell) => cell.toLowerCase());
+  const values = cells(rows[2]);
+  const valueFor = (name: string) => {
+    const index = header.indexOf(name);
+    return index >= 0 && values[index] ? values[index] : undefined;
+  };
 
-function getVisibleTags(tags: string[]) {
-  return tags
-    .map((tag) => tag.trim())
-    .filter(Boolean)
-    .filter((tag) => !HIDDEN_TAGS.has(tag.toLowerCase()));
+  return { difficulty: valueFor("difficulty"), points: valueFor("points") };
 }
 
-export function ChallengeList({ posts }: ChallengeListProps) {
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+/**
+ * The organisers' challenge text: the first prose paragraph under a
+ * "Challenge Information" heading, without code, tables, lists or markdown.
+ */
+export function extractChallengeDescription(content: string) {
+  const lines = content.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^#{1,6}\s+Challenge Information\s*$/i.test(line.trim()));
+  if (start < 0) return undefined;
 
-  const presentablePosts = useMemo(() => {
-    return posts.map((post) => ({
-      ...post,
-      displayTags: getVisibleTags(post.tags),
-    }));
-  }, [posts]);
+  const section: string[] = [];
+  let inFence = false;
+  for (const line of lines.slice(start + 1)) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (/^#{1,6}\s/.test(trimmed) || /^-{3,}$/.test(trimmed)) break;
+    section.push(trimmed);
+  }
 
-  const tagEntries = useMemo(() => {
-    const counts = new Map<string, number>();
-
-    presentablePosts.forEach((post) => {
-      post.displayTags.forEach((tag) => {
-        counts.set(tag, (counts.get(tag) ?? 0) + 1);
-      });
+  const paragraphs = section
+    .join("\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.split("\n").filter(Boolean))
+    .filter((paragraphLines) => {
+      const first = paragraphLines[0] ?? "";
+      const text = paragraphLines.join(" ");
+      return (
+        first !== "" &&
+        !/^[|*>-]|^\d+\./.test(first) &&
+        !text.endsWith(":") &&
+        !/no longer have the challenge description/i.test(text)
+      );
     });
 
-    return [...counts.entries()].sort((a, b) => {
-      if (b[1] !== a[1]) return b[1] - a[1];
-      return a[0].localeCompare(b[0]);
-    });
-  }, [presentablePosts]);
+  const paragraph = paragraphs[0];
+  if (!paragraph) return undefined;
 
-  const filteredPosts = activeTag
-    ? presentablePosts.filter((post) => post.displayTags.includes(activeTag))
-    : presentablePosts;
+  // A short first line with no punctuation is the challenge's own title line ("USB capture").
+  if (paragraph.length > 1 && paragraph[0].length < 40 && !/[.!?,]$/.test(paragraph[0])) {
+    paragraph.shift();
+  }
+
+  return paragraph
+    .join(" ")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function pointsOf(post: { points?: string }) {
+  const value = Number.parseInt(post.points ?? "", 10);
+  return Number.isNaN(value) ? undefined : value;
+}
+
+const numberFormatter = new Intl.NumberFormat("en-US");
+
+
+const CATEGORIES = [
+  "Crypto",
+  "Forensics",
+  "Steganography",
+  "Misc",
+  "OSINT",
+  "Pwn",
+  "Reverse Engineering",
+  "Web",
+  "Hardware",
+  "Blockchain",
+];
+
+export function getChallengeCategory(tags: string[]) {
+  return tags.find((tag) => CATEGORIES.includes(tag)) ?? "Other";
+}
+
+// Summaries like "Forensics challenge writeup from BSides Prishtina 2026." repeat
+// what the grouping already says, so they are not shown.
+function isPlaceholderSummary(summary: string) {
+  return /challenge writeup from/i.test(summary);
+}
+
+/** Challenges grouped by category, largest group first, cheapest first inside; the board and prev/next links share this order. */
+export function groupChallenges<T extends { tags: string[]; points?: string }>(posts: T[]) {
+  const groups = new Map<string, T[]>();
+  for (const post of posts) {
+    const category = getChallengeCategory(post.tags);
+    groups.set(category, [...(groups.get(category) ?? []), post]);
+  }
+
+  // Cheapest first within a category, like a CTF scoreboard; unscored ones last.
+  for (const items of groups.values()) {
+    items.sort((a, b) => (pointsOf(a) ?? Infinity) - (pointsOf(b) ?? Infinity));
+  }
+
+  return [...groups.entries()].sort(
+    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
+  );
+}
+
+function ChallengeTile({ post }: { post: ChallengeListPost }) {
+  const points = pointsOf(post);
+  const description =
+    post.description ?? (post.summary && !isPlaceholderSummary(post.summary) ? post.summary : undefined);
 
   return (
-    <section className="mt-12">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">Challenges</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Showing {filteredPosts.length} of {posts.length}
-          </p>
-        </div>
-
-        {tagEntries.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTag(null)}
-              aria-pressed={activeTag === null}
-              className={`rounded-none border px-3 py-1 text-xs transition ${
-                activeTag === null
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              }`}
-            >
-              All{" "}
-              <span className="text-[10px] opacity-70">
-                {posts.length}
-              </span>
-            </button>
-
-            {tagEntries.map(([tag, count]) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setActiveTag(tag)}
-                aria-pressed={activeTag === tag}
-                className={`rounded-none border px-3 py-1 text-xs transition ${
-                  activeTag === tag
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                }`}
-              >
-                {tag}{" "}
-                <span className="text-[10px] opacity-70">
-                  {count}
-                </span>
-              </button>
-            ))}
-          </div>
+    <li>
+      <Link
+        href={`/ctf-writeups/${post.slug}`}
+        className="group flex h-full flex-col rounded-md border border-border p-4 transition-colors hover:border-foreground/30"
+      >
+        <span className="text-sm font-medium leading-snug text-foreground transition-colors underline-offset-4 group-hover:underline group-hover:decoration-foreground/40">
+          {post.title}
+        </span>
+        {description && (
+          <span className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+            {description}
+          </span>
         )}
+        <span className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-3 text-xs text-muted-foreground">
+          {post.difficulty && <span>{post.difficulty}</span>}
+          {points !== undefined && (
+            <span className="whitespace-nowrap tabular-nums">{numberFormatter.format(points)} pts</span>
+          )}
+          <span className="whitespace-nowrap tabular-nums">{post.readingTime} min</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export function ChallengeList({ posts }: { posts: ChallengeListPost[] }) {
+  const groups = groupChallenges(posts);
+  const totalPoints = posts.reduce((sum, post) => sum + (pointsOf(post) ?? 0), 0);
+
+  return (
+    <section className="mt-16" aria-labelledby="challenges-heading">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="challenges-heading" className="text-xl font-semibold tracking-tight text-foreground">
+          Challenges
+        </h2>
+        <p className="flex gap-x-4 text-sm text-muted-foreground">
+          <span>
+            <span className="tabular-nums text-foreground">{posts.length}</span> solved
+          </span>
+          {totalPoints > 0 && (
+            <span>
+              <span className="tabular-nums text-foreground">{numberFormatter.format(totalPoints)}</span> pts
+            </span>
+          )}
+        </p>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredPosts.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/writeups/${post.slug}`}
-            className="group rounded-none border border-border/70 bg-muted/20 p-4 transition hover:border-border hover:bg-muted/35"
-          >
-            <p className="text-xs text-muted-foreground">
-              {formatDate(post.publishedAt)} | {post.readingTime}{" "}
-              {post.readingTime === 1 ? "min" : "mins"} read
-            </p>
-            <h3 className="mt-2 line-clamp-2 text-sm font-semibold text-foreground/90 transition group-hover:text-foreground">
-              {post.title}
-            </h3>
-            {post.summary ? (
-              <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">{post.summary}</p>
-            ) : null}
-            {post.displayTags.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {post.displayTags.slice(0, 3).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-none border border-border px-2 py-0.5 text-[11px] text-muted-foreground"
-                  >
-                    {tag}
+      <div className="mt-8 space-y-10">
+        {groups.map(([category, items]) => {
+          const categoryPoints = items.reduce((sum, post) => sum + (pointsOf(post) ?? 0), 0);
+
+          return (
+            <section key={category} aria-label={category}>
+              <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-border pb-2">
+                <h3 className="text-base font-medium text-foreground">{category}</h3>
+                <span className="flex gap-x-4 text-sm tabular-nums text-muted-foreground">
+                  <span>
+                    {items.length} {items.length === 1 ? "challenge" : "challenges"}
                   </span>
-                ))}
+                  {categoryPoints > 0 && <span>{numberFormatter.format(categoryPoints)} pts</span>}
+                </span>
               </div>
-            ) : null}
-          </Link>
-        ))}
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {items.map((post) => (
+                  <ChallengeTile key={post.slug} post={post} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </section>
   );

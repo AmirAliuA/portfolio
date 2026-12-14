@@ -182,7 +182,7 @@ Fail any check â†’ jump to `0x7a3` â†’ opcode `0x00` â†’ `wrong`.
 
 # Solving
 
-Each byte is fully independent â€” no state carried between positions. Brute forcing 256 candidates per byte is trivial:
+Each byte is fully independent, no state carried between positions. Brute forcing 256 candidates per byte is trivial:
 
 ```python
 def rol32(x, n):

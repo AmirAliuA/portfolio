@@ -6,14 +6,13 @@ import Link from 'next/link';
 
 import { SwitchTheme } from './ThemeSwitch';
 import { ChevronDown } from 'lucide-react';
-import { ImHome } from "react-icons/im";
 import { trackEvent } from '@/lib/analytics';
 
 const mainNavItems = [
   { name: 'About', href: '/about' },
   { name: 'Research', href: '/research' },
   { name: 'Projects', href: '/projects' },
-  { name: 'Writeups', href: '/writeups' },
+  { name: 'CTF Writeups', href: '/ctf-writeups' },
   { name: 'Blog', href: '/blog' },
   { name: 'Certifications', href: '/certifications' },
 ];
@@ -32,38 +31,38 @@ export default function Navbar() {
   };
 
   return (
-    <header className="relative mb-12 flex items-center justify-between px-4" aria-label="Primary">
+    <header className="relative mb-16 flex items-center justify-between" aria-label="Primary">
       <Link
-        className="relative z-10 transition-all duration-300 hover:rotate-12"
+        className="relative z-10"
         href="/"
         aria-label="Home"
         onClick={() => handleNavigationClick('/', 'desktop')}
       >
         <span
-          className={`font-bold text-sm tracking-widest transition-colors duration-300 ${isHomePage
-            ? 'text-foreground/80'
-            : 'text-foreground hover:text-foreground/60'
+          className={`text-sm font-medium transition-colors ${isHomePage
+            ? 'text-foreground'
+            : 'text-foreground hover:text-foreground/70'
             }`}
         >
-          <ImHome />
+          Amir Aliu
         </span>
       </Link>
 
-      <nav aria-label="Main navigation" className="hidden md:flex items-center space-x-6">
+      <nav aria-label="Main navigation" className="hidden md:flex items-center gap-5">
         {mainNavItems.map(({ name, href }) => {
           const isActive =
             pathname === href ||
             (href === '/blog' && pathname.startsWith('/blog/')) ||
-            (href === '/writeups' && pathname.startsWith('/writeups/'));
+            (href === '/ctf-writeups' && pathname.startsWith('/ctf-writeups/'));
           return (
             <Link
               key={href}
               href={href}
               data-href={href}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative z-10 text-sm font-medium transition-all duration-300 ${isActive
-                ? 'text-foreground decoration-2'
-                : 'text-foreground/70 hover:text-foreground'
+              className={`relative z-10 text-sm transition-colors ${isActive
+                ? 'text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
                 }`}
               onClick={() => handleNavigationClick(href, 'desktop')}
             >
@@ -101,16 +100,16 @@ export default function Navbar() {
             const isActive =
               pathname === href ||
               (href === '/blog' && pathname.startsWith('/blog/')) ||
-              (href === '/writeups' && pathname.startsWith('/writeups/'));
+              (href === '/ctf-writeups' && pathname.startsWith('/ctf-writeups/'));
             return (
               <Link
                 key={href}
                 href={href}
                 data-href={href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`block py-2 text-sm font-medium transition-all duration-300 ${isActive
-                    ? 'text-foreground'
-                    : 'text-foreground hover:text-foreground/60'
+                className={`block py-2 text-sm transition-colors ${isActive
+                    ? 'font-medium text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                   }`}
                 onClick={() => {
                   setIsOpen(false);

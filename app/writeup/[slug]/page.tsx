@@ -4,5 +4,5 @@ import type { BlogPageProps } from "@/types/types";
 
 export default async function WriteupSlugRedirect({ params }: BlogPageProps) {
   const { slug } = await params;
-  redirect(`/writeups/${slug}`);
+  redirect(`/ctf-writeups/${slug}`);
 }

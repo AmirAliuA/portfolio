@@ -20,10 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const writeups = getWriteupPosts()
     .filter((post) => post.metadata.public !== false)
     .map((post) => ({
-      url: `${baseUrl}/writeups/${post.slug}`,
+      url: `${baseUrl}/ctf-writeups/${post.slug}`,
       lastModified: post.metadata.publishedAt,
       alternates: {
-        languages: getBlogHreflangAlternates(post as BlogPost, baseUrl, '/writeups'),
+        languages: getBlogHreflangAlternates(post as BlogPost, baseUrl, '/ctf-writeups'),
       },
     }));
 
@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: project.createdAt,
   }));
 
-  const routes = ['', '/about', '/projects', '/research', '/certifications', '/blog', '/writeups'].map((route) => ({
+  const routes = ['', '/about', '/projects', '/research', '/certifications', '/blog', '/ctf-writeups'].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString().split('T')[0],
   }));

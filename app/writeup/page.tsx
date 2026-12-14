@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function WriteupRedirect() {
-  redirect("/writeups");
+  redirect("/ctf-writeups");
 }

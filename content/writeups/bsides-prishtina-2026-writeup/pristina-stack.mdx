@@ -81,10 +81,10 @@ GNU C17 11.4.0 -mtune=generic -march=x86-64 -g -O0
 `-fno-stack-protector` means **no stack canary**, the single most important thing I see here. With no canary, a stack overflow gives direct RIP control without needing to leak or brute-force anything extra. `-fcf-protection=none` means no Intel CET or IBT, so we don't need to worry about indirect branch tracking getting in the way of our ROP chain.
 
 Full picture:
-- **PIE** â€” binary loads at a random base each run, addresses aren't fixed
-- **NX** â€” can't execute shellcode on the stack
-- **Full RELRO** â€” GOT is locked, no overwrite attacks
-- **No canary** â€” stack overflow goes straight to RIP
+- **PIE**: binary loads at a random base each run, addresses aren't fixed
+- **NX**: can't execute shellcode on the stack
+- **Full RELRO**: GOT is locked, no overwrite attacks
+- **No canary**: stack overflow goes straight to RIP
 
 The first two force us toward ROP. The third rules out GOT overwrite. The fourth means we just need good leaks and the overflow is game over.
 
@@ -147,7 +147,7 @@ Then running with the bundled libc so the environment matches remote exactly:
  > Goodbye.
 ```
 
-Four options. The flavor text is funny. Now I know what I'm looking at from a user perspective â€” time to look at what's actually happening under the hood.
+Four options. The flavor text is funny. Now I know what I'm looking at from a user perspective, time to look at what's actually happening under the hood.
 
 ---
 
@@ -167,16 +167,16 @@ objdump -d -M intel --start-address=0x149e --stop-address=0x15aa chal
 
     1540:  lea    rax, [rbp-0x110]    ; address of suggestion buffer
     1547:  mov    rdi, rax
-    154a:  call   1304 <submit_suggestion>   ; option 1 â€” store user input here
+    154a:  call   1304 <submit_suggestion>   ; option 1: store user input here
 
     1551:  lea    rax, [rbp-0x110]    ; same buffer address
     1558:  mov    rdi, rax
-    155b:  call   1391 <review_suggestion>   ; option 2 â€” pass buffer to review
+    155b:  call   1391 <review_suggestion>   ; option 2: pass buffer to review
 
-    1562:  call   1408 <finalize_submission> ; option 3 â€” no argument passed
+    1562:  call   1408 <finalize_submission> ; option 3: no argument passed
 ```
 
-This tells me the suggestion buffer lives on main's stack at `[rbp-0x110]`. When you pick option 1, your input goes there. When you pick option 2, that same buffer gets passed to `review_suggestion`. Option 3 calls `finalize_submission` with no argument â€” so whatever vulnerability is in there operates independently on its own local stack.
+This tells me the suggestion buffer lives on main's stack at `[rbp-0x110]`. When you pick option 1, your input goes there. When you pick option 2, that same buffer gets passed to `review_suggestion`. Option 3 calls `finalize_submission` with no argument, so whatever vulnerability is in there operates independently on its own local stack.
 
 ### Bug 1 (Format String in review_suggestion [option 2])
 
@@ -193,7 +193,7 @@ objdump -d -M intel --start-address=0x1391 --stop-address=0x1408 chal
     13d7:  mov    rax, QWORD PTR [rbp-0x8]
     13db:  mov    rdi, rax          ; rax = pointer to the suggestion buffer
     13de:  mov    eax, 0x0
-    13e3:  call   1040 <printf@plt> ; called with only one argument â€” the buffer itself
+    13e3:  call   1040 <printf@plt> ; called with only one argument, the buffer itself
     ...
     1406:  leave
     1407:  ret
@@ -389,7 +389,7 @@ pie_base  = leak_6 - 0x149e
 
 ## Building the ROP Chain
 
-With ASLR defeated we have runtime addresses for everything in libc. The plan is ret2libc â€” call `system("/bin/sh")` using libc's own `system` function and `/bin/sh` string. This is the standard approach when you have NX (can't run shellcode) but you can control RIP and you know where libc is.
+With ASLR defeated we have runtime addresses for everything in libc. The plan is ret2libc: call `system("/bin/sh")` using libc's own `system` function and `/bin/sh` string. This is the standard approach when you have NX (can't run shellcode) but you can control RIP and you know where libc is.
 
 ### Getting system and /bin/sh from libc
 
@@ -415,7 +415,7 @@ So `system` is at `libc_base + 0x50d70` and `/bin/sh` is at `libc_base + 0x1d867
 
 ### Finding Gadgets
 
-To call `system("/bin/sh")` on x86-64, the first argument needs to be in `rdi`. So I need a `pop rdi; ret` gadget to load the `/bin/sh` address into `rdi` before jumping to `system`. I also need a standalone `ret` for stack alignment â€” `system` requires the stack to be 16-byte aligned when called, and the extra `ret` adjusts for that.
+To call `system("/bin/sh")` on x86-64, the first argument needs to be in `rdi`. So I need a `pop rdi; ret` gadget to load the `/bin/sh` address into `rdi` before jumping to `system`. I also need a standalone `ret` for stack alignment, `system` requires the stack to be 16-byte aligned when called, and the extra `ret` adjusts for that.
 
 `ROPgadget` wasn't on the machine, so I searched for the gadget bytes directly in the libc binary. `pop rdi` is `\x5f` and `ret` is `\xc3`, so `pop rdi; ret` is the two bytes `\x5f\xc3`:
 
@@ -474,7 +474,7 @@ asm
 2a3e6:  ret             ; \xc3
 ```
 
-Starting at `0x2a3e5` we get `\x5f\xc3`, that's `pop rdi; ret`. And starting at `0x2a3e6` we get just `\xc3` â€” a standalone `ret`. Both gadgets in one spot.
+Starting at `0x2a3e5` we get `\x5f\xc3`, that's `pop rdi; ret`. And starting at `0x2a3e6` we get just `\xc3`, a standalone `ret`. Both gadgets in one spot.
 
 I initially tried using a `ret` from offset `0x99e`, but that address falls in a non-executable mapping for this libc layout and would crash. The `ret` at `0x2a3e6` is in the `.text` segment so it's executable.
 

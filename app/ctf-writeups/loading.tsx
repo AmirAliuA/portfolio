@@ -1,5 +1,5 @@
 import { PageLoading } from "@/components/layout/PageLoading";
 
 export default function Loading() {
-  return <PageLoading label="Loading writeups..." />;
+  return <PageLoading label="Loading CTF writeups..." />;
 }
