@@ -10,12 +10,16 @@ export interface CveEntry {
   id: string;
   product: string;
   vulnerabilityType: string;
-  cvss: string;
+  /** Left out while a finding is under embargo. */
+  cvss?: string;
   status: CveStatus;
-  vendorResponse: VendorResponseStatus;
+  /** Left out while a finding is under embargo. */
+  vendorResponse?: VendorResponseStatus;
   vendorResponseHref?: string;
   href?: string;
   writeupHref?: string;
+  /** Public exploit, such as an Exploit-DB entry. */
+  exploitHref?: string;
 }
 
 export interface ResearchCard {
@@ -154,6 +158,7 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
   },
   {
     id: "CVE-2026-51403",
@@ -164,6 +169,7 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
   },
   {
     id: "CVE-2026-51404",
@@ -174,6 +180,7 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
   },
   {
     id: "CVE-2026-51405",
@@ -184,6 +191,7 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
   },
   {
     id: "CVE-2026-51406",
@@ -194,6 +202,7 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
   },
   {
     id: "CVE-2026-51407",
@@ -204,6 +213,14 @@ export const cves: CveEntry[] = [
     vendorResponse: "No vendor response",
     href: "/blog/breaking-into-my-own-camera",
     writeupHref: "/blog/breaking-into-my-own-camera",
+    exploitHref: "https://www.exploit-db.com/exploits/52674",
+  },
+  {
+    // Under embargo: keep the details vague until the advisory is public.
+    id: "CVE pending",
+    product: "Next.js",
+    vulnerabilityType: "Details withheld until disclosure.",
+    status: "In Review",
   },
 ];
 
@@ -237,11 +254,11 @@ export const researchCards: ResearchCard[] = [
   },
   {
     id: 4,
-    title: "Next.js App Router: Path Normalization Middleware Bypass",
+    title: "Next.js ...",
     date: "2026-05-17",
     description:
       "Not public yet, to be disclosed.",
-    tags: ["Web Security", "Next.js", "Information Disclosure"],
-    href: "https://github.com/amiraliuks",
+    tags: ["Next.js"],
+    // No href until the writeup is public; the page shows "Coming soon".
   },
 ];

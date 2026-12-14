@@ -84,15 +84,13 @@ export default function ResearchPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-        <div className="mb-12 space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Research
-          </h1>
-          <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-            CVE work, vulnerability research, and security-focused writeups across web, browser, and device security.
+      <div>
+        <header className="mb-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Research</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+            CVEs and vulnerability research across web apps, browsers and devices.
           </p>
-        </div>
+        </header>
 
         <ResearchSection />
       </div>
