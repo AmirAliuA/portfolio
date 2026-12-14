@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { Metadata } from 'next';
 import ProjectSection from '@/components/sections/ProjectSection';
 
@@ -75,34 +74,14 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-        {/* Header */}
-        <div className="mb-12 space-y-2">
-          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>Selected work archive</span>
-            <span>Last updated May 2026</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            Projects
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-lg">
-            A showcase of my work in web development, cybersecurity, and various other tech areas. You&apos;ll find a mix of open-source projects, released products, and select closed-source work I&apos;m able to highlight - all representing the skills I&apos;ve built and the areas I enjoy exploring.
+      <div>
+        <header className="mb-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Projects</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+            Things I&apos;ve built across web development, security and games, from open-source
+            tools to released products.
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Link
-              href="/blog"
-              className="rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-            >
-              Read Blog Writeups
-            </Link>
-            <Link
-              href="/certifications"
-              className="rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-            >
-              View Certifications
-            </Link>
-          </div>
-        </div>
+        </header>
 
         {/* Projects List */}
         <ProjectSection />

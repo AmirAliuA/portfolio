@@ -67,10 +67,3 @@ export function parseProjectDate(dateStr: string) {
   const [day, month, year] = parts.map(Number);
   return new Date(year, month - 1, day);
 }
-
-export function formatProjectDate(dateStr: string) {
-  const parsedDate = parseProjectDate(dateStr);
-  if (Number.isNaN(parsedDate.getTime())) return dateStr;
-
-  return formatDateToDdMmYy(parsedDate);
-}

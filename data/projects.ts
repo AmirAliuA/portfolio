@@ -2,10 +2,9 @@ import { type ComponentType, type SVGProps } from "react";
 
 import { FaGithub, FaLinux } from "react-icons/fa";
 import { PiMicrosoftWordLogoFill } from "react-icons/pi";
-import { FaRegFilePowerpoint, FaAndroid, FaFirefox } from "react-icons/fa";
-import { SiVercel } from "react-icons/si";
+import { FaRegFilePowerpoint, FaFirefox } from "react-icons/fa";
+import { SiCloudflare, SiVercel } from "react-icons/si";
 import { FaWindows } from "react-icons/fa";
-import { FaFileAlt } from "react-icons/fa";
 
 export interface Project {
   id: number;
@@ -17,7 +16,11 @@ export interface Project {
   description: string;
   features: string[];
   badge: string[];
+  /** Shown with its image at the top of /projects. */
+  featured?: boolean;
   image?: string;
+  /** "contain" shows the whole image (logos, icons) instead of cropping it to fill the frame. */
+  imageFit?: "contain";
   video?: string;
   postImages?: {
     src: string;
@@ -50,6 +53,7 @@ const projects: Project[] = [
     badge: ["Automation", "Software Development", "Python", "Requests", "PySimpleGUI"],
 
     image: "/projects/snapchat-usernames/snapchat-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -89,6 +93,7 @@ const projects: Project[] = [
     badge: ["Software Development", "Desktop Application", "C#", "Winforms", "Microsoft SQL Server 2019"],
 
     image: "/projects/login-form/c-sharp-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -149,7 +154,7 @@ const projects: Project[] = [
         caption: "Showcasing the e-commerce logo",
       },
       {
-        src: "/projects/ecommerce-web-application/home.png",
+        src: "/projects/ecommerce-web-application/home.webp",
         alt: "Homepage View",
         caption: "Homepage View",
       },
@@ -239,6 +244,7 @@ const projects: Project[] = [
     badge: ["Software Development", "Desktop Application", "C#", "Tier 3 Architecture", "Winforms", "Microsoft SQL Server 2018"],
 
     image: "/projects/billing-system/c-sharp-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -294,6 +300,7 @@ const projects: Project[] = [
     badge: ["Machine Learning", "Software Development", "Python", "Pandas", "Numpy", "Sci-Kit Learn", "Tabulate"],
 
     image: "/projects/ai-language-detection/python-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -344,6 +351,7 @@ const projects: Project[] = [
     badge: ["Software Development", "C#", "XUnit", "Interpreted Pattern Design"],
 
     image: "/projects/banking-app/c-sharp-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -381,6 +389,7 @@ const projects: Project[] = [
     badge: ["Game Development", "Java", "JFrame", "JPanel"],
 
     image: "/projects/snake-game/logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -405,58 +414,6 @@ const projects: Project[] = [
   },
 
   {
-    id: 9,
-    title: "Doom Clone",
-    slug: "doom-clone",
-    createdAt: "2025-01-01",
-    description:
-      "A faithful remake of the classic DOOM built in Unity, recreating core mechanics, level design, and visuals with modern development tools.",
-    features: [
-      "Classic DOOM game remake built in Unity",
-      "Core mechanics including shooting, enemy AI, and item pickups",
-      "Modern visuals while retaining retro aesthetic",
-    ],
-
-    badge: ["Game Development", "C#", "Unity"],
-
-    image: "/projects/doom-clone/doom-logo.png",
-
-    links: [
-      {
-        type: "Source Code",
-        href: "https://github.com/amiraliuks/doom-unity",
-        icon: FaGithub,
-      },
-    ],
-  },
-
-  {
-    id: 10,
-    title: "Medtime Mobile Application",
-    slug: "medtime-mobile-application",
-    createdAt: "2025-05-29",
-    description:
-      "Medtime reminds you when to take your meds, how much, and when to refill - keeping your medication routine easy and on time.",
-    features: [
-      "Reminder to take your meds on time",
-      "Reminder to refill your meds before you run out",
-      "Reminder to take the correct dosage",
-    ],
-
-    badge: ["Mobile Development", "Typescript", "React Native", "Expo", "Async Storage", "Expo Notifications"],
-
-    image: "/projects/medtime/react-native-icon.png",
-
-    links: [
-      {
-        type: "Download APK",
-        href: "",
-        icon: FaAndroid,
-      },
-    ],
-  },
-
-  {
     id: 11,
     title: "Steam Kosovo Flag",
     slug: "steam-kosovo-flag",
@@ -473,6 +430,7 @@ const projects: Project[] = [
     badge: ["Browser Extension Development", "Javascript", "Browser Extension", "Firefox Add-on"],
 
     image: "/projects/steam-kosovo-flag-fixer-extension/steam-logo.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -521,12 +479,12 @@ const projects: Project[] = [
 
     postImages: [
       {
-        src: "/projects/invoice-platform/landing-page-dark-theme.png",
+        src: "/projects/invoice-platform/landing-page-dark-theme.webp",
         alt: "Showcasing the landing page in dark theme",
         caption: "Showcasing the landing page in dark theme",
       },
       {
-        src: "/projects/invoice-platform/landing-page-light-theme.png",
+        src: "/projects/invoice-platform/landing-page-light-theme.webp",
         alt: "Showcasing the landing page in light theme",
         caption: "Showcasing the landing page in light theme",
       },
@@ -665,7 +623,7 @@ const projects: Project[] = [
 
     postImages: [
       {
-        src: "/projects/nasa-apod-api/capture.gif",
+        src: "/projects/nasa-apod-api/capture.webp",
         alt: "Showcasing the homepage",
         caption: "Showcasing the homepage",
       },
@@ -736,48 +694,9 @@ const projects: Project[] = [
   },
 
   {
-    id: 17,
-    title: "Silent Hill Archive",
-    slug: "silent-hill-archive",
-    createdAt: "2025-11-17",
-    description:
-      "Open-source Silent Hill encyclopedia built with Next.js.",
-    features: [
-      "Complete Game Coverage",
-      "Walkthroughs & Guides",
-      "Lore Encyclopedia",
-      "Media Archive",
-    ],
-
-    badge: ["Web Development", "Nextjs", "Typescript", "TailwindCSS", "Shadcn UI"],
-
-    image: "/projects/silent-hill-archive/halo_of_the_sun_02.png",
-
-    postImages: [
-      {
-        src: "/projects/silent-hill-archive/demo.png",
-        alt: "Showcasing the application",
-        caption: "Showcasing the application",
-      },
-    ],
-
-    links: [
-      {
-        type: "Live Site",
-        href: "https://silent-hill-archive.vercel.app/",
-        icon: SiVercel,
-      },
-      {
-        type: "Source Code",
-        href: "https://github.com/amiraliuks/silent-hill-archive/",
-        icon: FaGithub,
-      },
-    ],
-  },
-
-  {
     id: 18,
     title: "Kosovo Government Domain Checker",
+    featured: true,
     slug: "kosovo-gov-site-verification",
     createdAt: "2025-12-02",
     description:
@@ -794,6 +713,7 @@ const projects: Project[] = [
     badge: ["Browser Extension Development", "Security", "Javascript", "HTML", "CSS"],
 
     image: "/projects/kosovo-gov-site-verification/emblem.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -848,6 +768,7 @@ const projects: Project[] = [
     badge: ["Web Development", "Nextjs 16", "React 19", "Prisma", "PostgreSQL", "TypeScript", "Tailwind CSS"],
 
     image: "/projects/leotrim-selmanaj/logo-full-light.png",
+    imageFit: "contain",
 
     postImages: [
       {
@@ -908,17 +829,17 @@ const projects: Project[] = [
 
     postImages: [
       {
-        src: "/projects/medusa-artist-portfolio/main-page-full.png",
+        src: "/projects/medusa-artist-portfolio/main-page-full.webp",
         alt: "Full Medusa artist homepage with hero, music highlights, and footer",
         caption: "Complete homepage layout showcasing the brand, music, and navigation structure.",
       },
       {
-        src: "/projects/medusa-artist-portfolio/music-page-full.png",
+        src: "/projects/medusa-artist-portfolio/music-page-full.webp",
         alt: "Medusa artist discography page with albums, singles, and most played tracks",
         caption: "The full music library view with albums, singles, and most-played tracks.",
       },
       {
-        src: "/projects/medusa-artist-portfolio/hero-section.png",
+        src: "/projects/medusa-artist-portfolio/hero-section.webp",
         alt: "Medusa artist website hero section with neon purple lighting and social media icons",
         caption: "The immersive hero section introducing Medusa with a neon-lit visual identity.",
       },
@@ -996,6 +917,7 @@ const projects: Project[] = [
   {
     id: 23,
     title: "Silent Hill 3 Enhanced",
+    featured: true,
     slug: "silent-hill-3-enhanced",
     createdAt: "2026-05-13",
     description:
@@ -1003,24 +925,24 @@ const projects: Project[] = [
 
     features: [
       "60 FPS mode with correct game speed, plus selectable 30fps / 60fps / unlocked modes",
-      "Registry redirect fix — resolves 'game not installed properly' error without requiring admin rights",
-      "Safe mode disable — prevents settings from reverting after a crash or Alt+F4",
+      "Registry redirect fix: resolves 'game not installed properly' error without requiring admin rights",
+      "Safe mode disable: prevents settings from reverting after a crash or Alt+F4",
       "Planned widescreen fix with correct FOV, custom resolutions, and black bar removal",
       "Planned resolution overrides for depth of field, shadows, inventory, and status screens",
       "Planned restoration of missing dialogue and cut beta audio removed from the PC release",
       "Planned content fixes including 'Wish House' correction, typo fixes, and missing sewer text",
-      "Built as a C++ ASI plugin using MinHook, loaded via Ultimate ASI Loader — no separate launcher needed",
+      "Built as a C++ ASI plugin using MinHook, loaded via Ultimate ASI Loader, so no separate launcher is needed",
       "Designed as a foundation for further reverse engineering and feature additions",
     ],
 
     badge: ["Reverse Engineering", "C++", "Game Modding", "Windows", "DirectX", "Open Source"],
 
-    image: "/projects/silent-hill-3-enhanced/sh3-cover.jpg",
+    image: "/projects/silent-hill-3-enhanced/sh3-enhanced-logo.webp",
 
     postImages: [
       {
         src: "/projects/silent-hill-3-enhanced/sh3-cover.jpg",
-        alt: "Silent Hill 3 Enhanced — PC enhancement project",
+        alt: "Silent Hill 3 Enhanced, a PC enhancement project",
         caption: "SH3 Enhanced running on PC with 60 FPS and registry fixes applied.",
       },
     ],
@@ -1036,12 +958,18 @@ const projects: Project[] = [
         href: "https://github.com/amiraliuks/silent-hill-3-enhanced/releases",
         icon: FaWindows,
       },
+      {
+        type: "Live Site",
+        href: "https://sh3enhanced.pages.dev/",
+        icon: SiCloudflare,
+      },
     ],
   },
 
   {
     id: 24,
     title: "NodeSentry",
+    featured: true,
     slug: "node-sentry",
     createdAt: "2026-05-31",
     description:
@@ -1061,17 +989,13 @@ const projects: Project[] = [
     badge: ["Cybersecurity", "C++", "Python", "Embedded Systems", "MQTT", "WebSockets", "IoT Security"],
 
     image: "/projects/node-sentry/node-sentry-logo.png",
+    imageFit: "contain",
 
     links: [
       {
         type: "Source Code",
         href: "https://github.com/amiraliuks/node-sentry",
         icon: FaGithub,
-      },
-      {
-        type: "Documentation",
-        href: "https://github.com/amiraliuks/node-sentry/docs",
-        icon: FaFileAlt,
       },
     ],
   },

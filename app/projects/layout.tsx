@@ -1,7 +1,10 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Projects',
+  title: {
+    default: 'Projects',
+    template: '%s | Amir Aliu',
+  },
   description:
     'Browse my portfolio of web applications, creative experiments, and open-source contributions. Built with React, Next.js, TypeScript, and modern web technologies.',
   openGraph: {

@@ -1,15 +1,35 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import { Calendar } from "lucide-react";
 
-import { ProjectMediaShowcase } from "@/components/media/ProjectMediaShowcase";
+import { MDXImageLightbox } from "@/components/mdx/MDXImageLightbox";
+import SectionHeading from "@/components/sections/SectionHeading";
 import { projects } from "@/data/projects";
-import { formatProjectDate } from "@/lib/utils";
+import { createDateFormatter } from "@/lib/dates";
+import { tinyBlurDataURL } from "@/lib/image";
+import { parseProjectDate } from "@/lib/utils";
 import { toSafeHref, toSafeHttpUrl } from "@/lib/url-safety";
 import { baseUrl } from "@/app/sitemap";
+import { notFoundMetadata } from "@/lib/notFoundMetadata";
 
 const MAX_FEATURES = 8;
+
+const dateFormatter = createDateFormatter({
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatDate(value: string) {
+  const date = parseProjectDate(value);
+  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
+}
+
+function isVideoSrc(src: string) {
+  return /\.(mp4|webm|mov)$/i.test(src.split("?")[0] ?? "");
+}
 const IMAGE_FILE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg"];
 
 function splitFeature(feature: string) {
@@ -61,7 +81,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  if (!project) return {};
+  if (!project) return notFoundMetadata;
 
   const absoluteImage = getProjectOgImage(project);
   const topStack = project.badge?.slice(0, 3).join(", ");
@@ -133,7 +153,6 @@ export default async function ProjectPage({
   const hasGallery = galleryItems.length > 0;
   const hasFeatures = visibleFeatures.length > 0;
   const hasLinks = validLinks.length > 0;
-  const hiddenFeatureCount = Math.max(0, featureItems.length - visibleFeatures.length);
   const pageUrl = `${baseUrl}/projects/${project.slug}`;
   const absoluteImage = getProjectOgImage(project);
 
@@ -153,8 +172,15 @@ export default async function ProjectPage({
     },
   };
 
+  const moreProjects = projects
+    .filter((item) => item.slug !== project.slug)
+    .sort(
+      (a, b) => parseProjectDate(b.createdAt).getTime() - parseProjectDate(a.createdAt).getTime()
+    )
+    .slice(0, 3);
+
   return (
-    <section className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:space-y-10">
+    <article className="pb-4">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -162,129 +188,182 @@ export default async function ProjectPage({
         }}
       />
 
-      <ProjectMediaShowcase
-        projectTitle={project.title}
-        heroImage={project.image}
-        heroVideo={project.video}
-        heroAlt={project.title}
-        galleryItems={[]}
-        showGallery={false}
-      />
+      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+        <Link href="/projects" className="transition-colors hover:text-foreground">
+          Projects
+        </Link>
+      </nav>
 
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{project.title}</h1>
+      <header className="mt-5">
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-[2.5rem] md:leading-[1.1]">
+          {project.title}
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{project.description}</p>
 
-        <div className="inline-flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1 text-sm text-muted-foreground">
-          <Calendar className="h-4 w-4" />
-          <span>{formatProjectDate(project.createdAt)}</span>
-        </div>
-
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-          {project.description}
-        </p>
-      </div>
-
-      {hasLinks && (
-        <div className="flex flex-wrap gap-2.5">
-          {validLinks.map((link, i) => {
-            const Icon = link.icon;
-            return (
-              <a
-                key={i}
-                href={link.safeHref!}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="
-                  flex items-center gap-2
-                  rounded-lg px-4 py-2
-                  bg-primary text-primary-foreground font-medium
-                  transition hover:bg-primary/90
-                "
-              >
-                <Icon className="h-5 w-5" />
-                {link.type}
-              </a>
-            );
-          })}
-        </div>
-      )}
-
-      {hasBadges && (
-        <div className="flex flex-wrap gap-2">
-          {project.badge!.map((b, i) => (
-            <span
-              key={i}
-              className="
-                rounded-md border border-border
-                bg-muted/40 px-3 py-1
-                text-xs font-medium text-foreground
-              "
-            >
-              {b}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {hasFeatures && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Features</h2>
-          <ul className="space-y-2 text-muted-foreground">
-            {visibleFeatures.map((feature, i) => {
-              const condensed = shortenFeature(feature);
-              const { label, detail } = splitFeature(condensed);
-
-              return (
-                <li key={i} className="flex gap-2.5 text-sm leading-relaxed">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/70" />
-                  <span>
-                    {label ? <span className="font-medium text-foreground">{label}: </span> : null}
-                    <span>{detail}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {hiddenFeatureCount > 0 && (
-            <p className="text-xs text-muted-foreground">
-              +{hiddenFeatureCount} more feature{hiddenFeatureCount > 1 ? "s" : ""} in internal notes.
-            </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-border py-3 text-sm text-muted-foreground">
+          <time dateTime={project.createdAt} className="tabular-nums">
+            {formatDate(project.createdAt)}
+          </time>
+          {hasLinks && (
+            <ul aria-label="Project links" className="flex flex-wrap gap-x-5 gap-y-1">
+              {validLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <li key={`${link.type}-${link.safeHref}`}>
+                    <a
+                      href={link.safeHref!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-foreground underline-offset-4 hover:underline"
+                    >
+                      <Icon className="size-3.5 text-muted-foreground" aria-hidden />
+                      {link.type}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
-      )}
 
-      {hasGallery && (
-        <ProjectMediaShowcase
-          projectTitle={project.title}
-          heroAlt={project.title}
-          galleryItems={galleryItems}
-          showHero={false}
-        />
-      )}
-      <aside className="rounded-xl border border-border/70 bg-muted/20 p-4 sm:p-5">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Explore More</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link
-            href="/blog"
-            className="rounded-none border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            Read Related Writeups
-          </Link>
-          <Link
-            href="/certifications"
-            className="rounded-none border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            View Certifications
-          </Link>
-          <Link
-            href="/projects"
-            className="rounded-none border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            Back to Projects
+        {hasBadges && (
+          <ul aria-label="Tags" className="mt-4 flex flex-wrap gap-2">
+            {project.badge.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
+
+      <MDXImageLightbox>
+        {(project.video || project.image) && (
+          <figure className="mt-8">
+            {project.video ? (
+              <video
+                src={project.video}
+                controls
+                preload="metadata"
+                playsInline
+                className="aspect-video w-full rounded-md border border-border bg-muted object-cover"
+              />
+            ) : project.imageFit === "contain" ? (
+              <div className="flex aspect-[2/1] items-center justify-center rounded-md border border-border bg-muted p-8">
+                <Image
+                  src={project.image!}
+                  alt={project.title}
+                  width={0}
+                  height={0}
+                  sizes="320px"
+                  priority
+                  className="h-full max-h-56 w-auto max-w-full object-contain"
+                />
+              </div>
+            ) : (
+              <Image
+                src={project.image!}
+                alt={project.title}
+                width={0}
+                height={0}
+                sizes="(min-width: 768px) 672px, 100vw"
+                priority
+                placeholder="blur"
+                blurDataURL={tinyBlurDataURL}
+                className="h-auto max-h-[28rem] w-full rounded-md border border-border bg-muted object-cover object-top"
+              />
+            )}
+          </figure>
+        )}
+
+        {hasFeatures && (
+          <section className="mt-12" aria-labelledby="project-features">
+            <SectionHeading id="project-features">Features</SectionHeading>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-foreground/80 marker:text-muted-foreground">
+              {visibleFeatures.map((feature, i) => {
+                const { label, detail } = splitFeature(shortenFeature(feature));
+                return (
+                  <li key={i}>
+                    {label ? <span className="font-medium text-foreground">{label}: </span> : null}
+                    {detail}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {hasGallery && (
+          <section className="mt-12" aria-labelledby="project-gallery">
+            <SectionHeading id="project-gallery">Gallery</SectionHeading>
+            <div className="mt-3 grid gap-x-4 gap-y-6 sm:grid-cols-2">
+              {galleryItems.map((media) => (
+                <figure key={media.src}>
+                  {isVideoSrc(media.src) ? (
+                    <video
+                      src={media.src}
+                      controls
+                      preload="metadata"
+                      playsInline
+                      className="aspect-[16/10] w-full rounded-md border border-border bg-muted object-cover"
+                    />
+                  ) : (
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-border bg-muted">
+                      <Image
+                        src={media.src}
+                        alt={media.caption || media.alt}
+                        fill
+                        sizes="(min-width: 640px) 336px, 100vw"
+                        placeholder="blur"
+                        blurDataURL={tinyBlurDataURL}
+                        className="object-cover object-top"
+                      />
+                    </div>
+                  )}
+                  {media.caption && (
+                    <figcaption className="mt-2 text-sm text-muted-foreground">
+                      {media.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+      </MDXImageLightbox>
+
+      <footer className="mt-16 border-t border-border pt-8">
+        <section aria-labelledby="more-projects">
+          <h2 id="more-projects" className="text-sm font-medium text-foreground">
+            More projects
+          </h2>
+          <ul className="mt-3">
+            {moreProjects.map((item) => (
+              <li key={item.slug} className="border-b border-border/60 last:border-b-0">
+                <Link
+                  href={`/projects/${item.slug}`}
+                  className="group grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[7rem_1fr]"
+                >
+                  <span className="text-sm tabular-nums text-muted-foreground">
+                    {formatDate(item.createdAt)}
+                  </span>
+                  <span className="text-sm text-foreground underline-offset-4 group-hover:underline group-hover:decoration-foreground/40">
+                    {item.title}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="mt-8 text-sm text-muted-foreground">
+          <Link href="/projects" className="transition-colors hover:text-foreground">
+            All projects
           </Link>
         </div>
-      </aside>
-
-    </section>
+      </footer>
+    </article>
   );
 }
