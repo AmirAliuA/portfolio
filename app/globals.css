@@ -3,11 +3,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Google's "latin" download of JetBrains Mono has no box drawing characters, so
+ * folder trees (├── │ └──) fell back to a wider, non-monospace font. This holds
+ * just those 128 characters, cut from JetBrains Mono, with the vertical strokes
+ * lengthened so they join across lines at line-height 1.45.
+ */
+@font-face {
+  font-family: "JetBrains Mono Box Drawing";
+  src: url("/fonts/jetbrains-mono-box-drawing.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+2500-257F;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Box Drawing", var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-brand: var(--brand);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,6 +59,8 @@
 
 :root {
   --radius: 0.625rem;
+  /* Single accent colour: links, active nav, hover states only. */
+  --brand: var(--foreground);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --sh-class: #267f99;
@@ -88,6 +104,7 @@
 }
 
 .dark {
+  --brand: var(--foreground);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --sh-class: #4ec9b0;
@@ -140,7 +157,11 @@
   }
 
   .mono {
-    font-family: var(--font-jetbrains-mono);
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--foreground) 20%, transparent);
   }
 
   /* Apply to shadcn components */
@@ -469,44 +490,35 @@
   opacity: 0.4;
 }
 
-.app-shell:has(.blog-post-route) {
-  max-width: min(100vw - 2rem, 72rem);
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-.app-shell:has(.blog-post-route) > header {
-  padding-left: 0.25rem;
-  padding-right: 0.25rem;
-}
-
-.app-shell:has(.blog-post-route) > header [data-href] {
-  font-size: 0.95rem;
-}
-
-.app-shell:has(.blog-post-route) > header a[aria-label="Home"] span {
-  font-size: 1rem;
-}
-
-@media (min-width: 640px) {
-  .app-shell:has(.blog-post-route) {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
+/* Articles get a wider frame from laptop width up, where the table of contents
+   fits beside them. Below that the normal frame is kept, so the article lines up
+   with the navbar and footer. */
 @media (min-width: 1024px) {
   .app-shell:has(.blog-post-route) {
+    max-width: min(100vw - 2rem, 72rem);
     padding-left: 2.5rem;
     padding-right: 2.5rem;
+  }
+
+  .app-shell:has(.blog-post-route) > header {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .app-shell:has(.blog-post-route) > header [data-href] {
+    font-size: 0.95rem;
+  }
+
+  .app-shell:has(.blog-post-route) > header a[aria-label="Home"] span {
+    font-size: 1rem;
   }
 }
 
 .defcon-glitch {
   position: relative;
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
+  display: flex;
+  align-items: center;
+  height: 18px;
 }
 
 .defcon-glitch-base {
@@ -586,4 +598,116 @@
     transform: translate(0, 0);
     clip-path: inset(52% 0 0 0);
   }
+}
+/* Blog posts and CTF writeups: quiet headings, tables and code blocks. */
+.article-body.prose > :first-child,
+.ctf-brief.prose > :first-child {
+  margin-top: 0 !important;
+}
+
+.ctf-brief.prose > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.ctf-brief.prose p {
+  @apply text-base leading-7 text-foreground/85;
+}
+
+.article-body.prose p,
+.article-body.prose li {
+  @apply leading-7;
+}
+
+.article-body.prose h2 {
+  @apply mt-14 mb-4 text-xl font-semibold tracking-tight text-foreground;
+}
+
+.article-body.prose h3 {
+  @apply mt-10 mb-3 text-base font-semibold tracking-tight text-foreground;
+}
+
+.article-body.prose h4 {
+  @apply mt-8 mb-2 text-sm font-semibold text-foreground;
+}
+
+.article-body .mdx-code-block,
+.ctf-brief .mdx-code-block {
+  @apply relative my-6 rounded-md border-border bg-muted/30;
+  box-shadow: none;
+}
+
+.article-body .mdx-code-block-header,
+.ctf-brief .mdx-code-block-header {
+  @apply absolute right-2 top-2 z-10 border-0 p-0;
+  background: none;
+}
+
+.article-body .mdx-code-language,
+.ctf-brief .mdx-code-language {
+  @apply hidden;
+}
+
+.article-body .mdx-code-copy,
+.ctf-brief .mdx-code-copy {
+  @apply rounded border-0 bg-background/80 px-2 py-1 opacity-0 transition-opacity;
+}
+
+.article-body .mdx-code-block:hover .mdx-code-copy,
+.ctf-brief .mdx-code-block:hover .mdx-code-copy,
+.article-body .mdx-code-copy:focus-visible,
+.ctf-brief .mdx-code-copy:focus-visible {
+  @apply opacity-100;
+}
+
+.article-body .mdx-code-pre,
+.ctf-brief .mdx-code-pre {
+  @apply py-3.5;
+}
+
+.article-body .mdx-code-pre[data-show-line-numbers="true"] [data-line],
+.ctf-brief .mdx-code-pre[data-show-line-numbers="true"] [data-line] {
+  padding-left: 1rem;
+}
+
+.article-body .mdx-code-pre[data-show-line-numbers="true"] [data-line]::before,
+.ctf-brief .mdx-code-pre[data-show-line-numbers="true"] [data-line]::before {
+  content: none;
+}
+
+.article-body.prose :not(pre) > code,
+.ctf-brief.prose :not(pre) > code {
+  @apply rounded bg-muted px-1.5 py-0.5 text-[0.85em];
+}
+
+.article-body table {
+  @apply border-0 text-sm;
+}
+
+.article-body thead {
+  @apply border-b border-border bg-transparent;
+}
+
+.article-body tr {
+  @apply border-b border-border/60;
+}
+
+.article-body tr:hover {
+  background: transparent;
+}
+
+.article-body th {
+  @apply px-3 py-2.5 text-xs font-medium normal-case tracking-normal text-muted-foreground;
+}
+
+.article-body td {
+  @apply px-3 py-2.5 align-top text-foreground/85;
+}
+
+.article-body th:first-child,
+.article-body td:first-child {
+  @apply pl-0;
+}
+
+.article-body td img {
+  @apply rounded-md;
 }

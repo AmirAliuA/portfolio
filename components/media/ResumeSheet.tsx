@@ -31,12 +31,10 @@ export function ResumeSheet() {
       <SheetTrigger asChild>
         <button
           type="button"
-          className="group flex cursor-pointer items-center gap-3 rounded-md border border-border bg-muted/30 px-4 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="group inline-flex cursor-pointer items-center gap-1.5 text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <code className="font-mono text-sm text-foreground">Resume</code>
-          <div className="pl-3 border-l border-border/50 ml-1">
-            <MdOpenInFull className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
-          </div>
+          Resume
+          <MdOpenInFull className="h-3 w-3 text-muted-foreground transition-colors group-hover:text-foreground" />
         </button>
       </SheetTrigger>
 

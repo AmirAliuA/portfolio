@@ -315,7 +315,12 @@ const prettyCodeOptions = {
   },
 };
 
-export function CustomMDX(props: MDXRemoteProps) {
+type CustomMDXProps = MDXRemoteProps & {
+  /** Set to false when the page wraps a larger area (hero image included) in its own MDXImageLightbox. */
+  lightbox?: boolean;
+};
+
+export function CustomMDX({ lightbox = true, ...props }: CustomMDXProps) {
   const slugCounts = new Map<string, number>();
   const getUniqueSlug = (text: string) => {
     const baseSlug = slugifyHeading(text);
@@ -335,18 +340,18 @@ export function CustomMDX(props: MDXRemoteProps) {
     h6: createHeading(6, getUniqueSlug),
   };
 
-  return (
-    <MDXImageLightbox>
-      <MDXRemote
-        {...props}
-        components={{ ...baseComponents, ...headingComponents, ...(props.components || {}) }}
-        options={{
-          mdxOptions: {
-            remarkPlugins: [remarkGfm],
-            rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
-          },
-        }}
-      />
-    </MDXImageLightbox>
+  const content = (
+    <MDXRemote
+      {...props}
+      components={{ ...baseComponents, ...headingComponents, ...(props.components || {}) }}
+      options={{
+        mdxOptions: {
+          remarkPlugins: [remarkGfm],
+          rehypePlugins: [[rehypePrettyCode, prettyCodeOptions]],
+        },
+      }}
+    />
   );
+
+  return lightbox ? <MDXImageLightbox>{content}</MDXImageLightbox> : content;
 }

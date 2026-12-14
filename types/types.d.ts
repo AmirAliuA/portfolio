@@ -15,6 +15,14 @@ export type BlogMetadata = {
   availableLanguages?: BlogLanguage[];
   translationSlugs?: Partial<Record<BlogLanguage, string>>;
   heroFit?: "cover" | "contain";
+  // CTF writeup collections only
+  organizer?: string;
+  organizerUrl?: string;
+  team?: string;
+  teamUrl?: string;
+  placement?: string;
+  platform?: string;
+  ctftime?: string;
 };
 
 export type BlogPost = {

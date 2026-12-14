@@ -5,7 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import "./globals.css";
 
 import { Toaster } from '@/components/ui/sonner';
-import { JetBrains_Mono } from 'next/font/google';
+import { Geist, JetBrains_Mono } from 'next/font/google';
 
 import { ThemeProvider } from '@/components/layout/theme-provider';
 import { ProgressBar } from '@/components/layout/ProgressBar';
@@ -13,6 +13,12 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { metadata as appMetadata } from '@/data/metadata';
 
+
+const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist-sans',
+  display: 'swap',
+});
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
@@ -34,16 +40,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     alternateName: 'Amir Aliu',
     url: 'https://amiraliu.vercel.app',
     image:
-      'https://amiraliu.vercel.app/og?title=Amir%20Aliu&description=Cybersecurity%20research%20and%20modern%20web%20development',
-    jobTitle: 'Full Stack Developer',
+      'https://amiraliu.vercel.app/og?title=Amir%20Aliu&description=Cybersecurity%20and%20vulnerability%20research',
+    jobTitle: 'Cybersecurity Practitioner and Vulnerability Researcher',
     worksFor: {
       '@type': 'Organization',
       name: 'Independent',
     },
-    sameAs: ['https://github.com/amiraliuks', 'https://x.com/amiraliudev'],
+    sameAs: ['https://github.com/amiraliuks', 'https://x.com/amiraliuks'],
     knowsAbout: [
-      'Web Development',
-      'Full Stack Development',
+      'Vulnerability Research',
+      'Offensive Security',
+      'Reverse Engineering',
+      'Web Security',
+      'Capture the Flag',
+      'Software Development',
       'React',
       'Next.js',
       'TypeScript',
@@ -57,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     name: 'Amir Aliu Portfolio',
     url: 'https://amiraliu.vercel.app',
     description:
-      'Full Stack Developer & Designer portfolio featuring web apps, UI experiments, and open source contributions.',
+      'Portfolio of Amir Aliu, a cybersecurity practitioner and vulnerability researcher from Kosovo: CVE research, CTF writeups, projects and blog posts.',
     author: {
       '@type': 'Person',
       name: 'Amir Aliu',
@@ -70,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <html
         lang="en"
         suppressHydrationWarning
-        className={`${jetbrainsMono.variable} overflow-scroll scrollbar-hide`}
+        className={`${geist.variable} ${jetbrainsMono.variable} overflow-scroll scrollbar-hide`}
       >
         <head>
           <script
@@ -94,7 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
           />
         </head>
-        <body>
+        <body className="font-sans antialiased">
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <ProgressBar />
             <div className="app-shell mx-auto max-w-2xl px-5 sm:px-6 lg:px-8 flex flex-col pt-12 min-h-screen">
@@ -117,9 +127,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               toastOptions={{
                 className: 'border border-border bg-background text-foreground',
                 duration: 5000,
-                style: {
-                  fontFamily: 'DM Sans, sans-serif',
-                },
               }}
             />
           </ThemeProvider>
