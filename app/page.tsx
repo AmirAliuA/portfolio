@@ -7,26 +7,26 @@ import { cves } from '@/data/research';
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'Amir Aliu - Full Stack Developer',
+    absolute: 'Amir Aliu',
   },
   description:
-    'Full Stack Developer from Kosovo.',
+    'Cybersecurity practitioner and vulnerability researcher from Kosovo, focused on offensive security, reverse engineering and web security.',
   keywords: [
     'Amir Aliu',
     'Cybersecurity portfolio',
-    'Full stack developer',
+    'Vulnerability researcher',
     'CTF competitor',
     'React and Next.js',
   ],
   openGraph: {
-    title: 'Amir Aliu - Full Stack Developer',
+    title: 'Amir Aliu',
     description:
-      'Full Stack Developer from Kosovo.',
+      'Cybersecurity practitioner and vulnerability researcher from Kosovo, focused on offensive security, reverse engineering and web security.',
     url: 'https://amiraliu.vercel.app',
     siteName: 'Amir Aliu Portfolio',
     images: [
       {
-        url: 'https://amiraliu.vercel.app/og?title=Amir%20Aliu%20-%20Full%20Stack%20Developer&description=Building%20scalable%20web%20applications%20with%20modern%20technologies',
+        url: 'https://amiraliu.vercel.app/og?title=Amir%20Aliu&description=Cybersecurity%20and%20vulnerability%20research',
         width: 1200,
         height: 630,
         alt: 'Amir Aliu Portfolio',
@@ -37,11 +37,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Amir Aliu - Full Stack Developer',
+    title: 'Amir Aliu',
     description:
-      'Full Stack Developer from Kosovo.',
+      'Cybersecurity practitioner and vulnerability researcher from Kosovo, focused on offensive security, reverse engineering and web security.',
     images: [
-      'https://amiraliu.vercel.app/og?title=Amir%20Aliu%20-%20Full%20Stack%20Developer&description=Building%20scalable%20web%20applications%20with%20modern%20technologies',
+      'https://amiraliu.vercel.app/og?title=Amir%20Aliu&description=Cybersecurity%20and%20vulnerability%20research',
     ],
   },
   alternates: {
@@ -50,28 +50,16 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const posts = getBlogListingPosts().sort(
-    (a, b) =>
-      new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime()
-  );
-
-  const featuredPosts = posts.slice(0, 2).map((post) => ({
-    slug: post.slug,
-    title: post.metadata.title,
-    description: post.metadata.description ?? post.metadata.summary ?? "",
-    publishedAt: post.metadata.publishedAt,
-    readingTime: post.metadata.readingTime ?? 1,
-    tags: (post.metadata.tags ?? []).slice(0, 2),
-  }));
+  const posts = getBlogListingPosts();
 
   const metrics = [
-    { label: "Projects", value: projects.length },
-    { label: "Certifications", value: certifications.length },
-    { label: "Findings", value: cves.length, href: "/research" },
-    { label: "Blog Posts", value: posts.length },
+    { label: "projects", value: projects.length, href: "/projects" },
+    { label: "findings", value: cves.length, href: "/research" },
+    { label: "certs", value: certifications.length, href: "/certifications" },
+    { label: "posts", value: posts.length, href: "/blog" },
   ];
 
   return (
-    <MainContent metrics={metrics} featuredPosts={featuredPosts} />
+    <MainContent metrics={metrics} />
   )
 }

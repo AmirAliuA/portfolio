@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Calendar, ChevronDown, ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import education from "@/data/education";
 
@@ -13,7 +13,7 @@ function parseStartYear(start: string) {
 
 function DescriptionLines({ text }: { text: string }) {
   return (
-    <div className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-muted-foreground">
+    <div className="space-y-1.5 pb-3 text-[13px] leading-relaxed text-muted-foreground">
       {text.split("\n").map((line, index) => (
         <p key={`${line}-${index}`}>{line}</p>
       ))}
@@ -32,10 +32,10 @@ export default function Education() {
   };
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full">
       {sortedEducation.map((item) => (
-        <div key={item.id} className="border-b border-border/40 pb-3">
-          <div className="-mx-2 flex cursor-pointer justify-between items-start gap-3 px-2 py-2 transition-colors hover:bg-muted/10">
+        <div key={item.id} className="border-b border-border/60 last:border-b-0">
+          <div className="group flex cursor-pointer items-start justify-between gap-3 py-3">
             <button
               type="button"
               className="min-w-0 flex-1 cursor-pointer text-left"
@@ -55,39 +55,38 @@ export default function Education() {
                 </span>
 
                 <div>
-                  <p className="font-medium text-[13px] leading-tight">
+                  <p className="text-sm font-medium leading-tight">
                     {item.url ? (
                       <a
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded underline-offset-4 transition hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex items-center gap-1.5 rounded underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         aria-label={`Open ${item.school} website`}
                         onClick={(event) => event.stopPropagation()}
                       >
                         <span>{item.school}</span>
-                        <ExternalLink className="h-3 w-3" />
+                        <ExternalLink className="h-3 w-3 text-muted-foreground" />
                       </a>
                     ) : (
                       item.school
                     )}
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="mt-1 text-[13px] text-muted-foreground">
                     {item.degree}
                   </p>
                 </div>
               </div>
             </button>
 
-            <div className="flex items-center gap-2 shrink-0 text-muted-foreground/70 text-[11px] font-mono">
-              <Calendar className="h-3 w-3" />
+            <div className="flex shrink-0 items-center gap-2 tabular-nums text-xs text-muted-foreground">
               <span>
-                {item.start} - {item.end}
+                {item.end && item.end !== item.start ? `${item.start} to ${item.end}` : item.start}
               </span>
               <button
                 type="button"
                 onClick={() => toggle(item.id)}
-                className="inline-flex cursor-pointer rounded p-0.5 text-muted-foreground transition hover:text-foreground"
+                className="inline-flex cursor-pointer rounded p-0.5 text-muted-foreground transition-colors group-hover:text-foreground"
                 aria-label={expanded[item.id] ? "Collapse education details" : "Expand education details"}
                 aria-expanded={Boolean(expanded[item.id])}
                 aria-controls={`education-content-${item.id}`}

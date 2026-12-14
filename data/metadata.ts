@@ -1,5 +1,5 @@
 const siteUrl = "https://amiraliu.vercel.app";
-const defaultTitle = "Amir Aliu - Full Stack Developer";
+const defaultTitle = "Amir Aliu";
 const defaultDescription =
   "Cybersecurity practitioner focused on vulnerability research and CTF competitions.";
 const defaultOgImage = `${siteUrl}/og?title=${encodeURIComponent(defaultTitle)}&description=${encodeURIComponent(defaultDescription)}`;
@@ -18,7 +18,8 @@ export const metadata = {
     "Amir Aliu Developer",
     "Aliu",
     "Amir Aliu",
-    "Full Stack Developer",
+    "Vulnerability Researcher",
+    "Cybersecurity",
     "Frontend Developer",
     "Backend Developer",
     "Web Developer",
@@ -69,8 +70,8 @@ export const metadata = {
     title: defaultTitle,
     description:
       "Explore the projects by Amir Aliu - web apps, creative experiments, and open source work.",
-    site: "@amiraliudev",
-    creator: "@amiraliudev",
+    site: "@amiraliuks",
+    creator: "@amiraliuks",
     images: [defaultOgImage],
   },
   icons: {

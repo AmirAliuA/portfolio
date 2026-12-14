@@ -2,10 +2,10 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Amir Aliu - Full Stack Developer',
+    name: 'Amir Aliu',
     short_name: 'Amir Aliu',
     description:
-      'Full Stack Developer & Designer portfolio featuring web apps, UI experiments, and open source contributions.',
+      'Portfolio of Amir Aliu, a cybersecurity practitioner and vulnerability researcher from Kosovo: CVE research, CTF writeups, projects and blog posts.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

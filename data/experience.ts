@@ -1,19 +1,8 @@
 const experience = [
   {
-    id: 0,
-    role: "Founder & Full-Stack Developer",
-    company: "writeupify.app",
-    url: "https://writeupify.app/",
-    start: "2026",
-    end: "Present",
-    description:
-      "- Built a collaborative platform for cybersecurity writeups with scalable backend architecture.\n- Designed features for team-based research, content sharing, and structured vulnerability documentation.\n- Focused on secure development practices and performance optimization.",
-  },
-
-  {
     id: 1,
     role: "Contributor",
-    company: "DEFCON GROUP PRISHTINA 38338",
+    company: "DefCon Group Prishtina DC38338",
     url: "https://dc38338.org/",
     start: "2026",
     end: "Present",
@@ -25,7 +14,7 @@ const experience = [
     id: 3,
     role: "Core Member",
     company: "KSAL Cyber Team",
-    url: "https://ksal.netlify.app/",
+    url: "https://www.ksal.team/",
     start: "2026",
     end: "Present",
     description:

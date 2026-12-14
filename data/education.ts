@@ -28,7 +28,7 @@ const education = [
     url: "https://kosovacyber.team/",
     degree: "National Cybersecurity Team Participation",
     start: "2026",
-    end: "December 2026",
+    end: "2026",
     logo: "/education/kct-logo.png",
     description:
       "- Represented Kosovo through Kosovo Cyber Team 2026, participating in jeopardy-style CTF events and international team-based cybersecurity practice.\n- Competed in an Attack/Defense CTF with a joint Kosovo and Luxembourg team, focusing on blue team defense while also supporting offensive exploitation.\n- Wrote automation scripts for flag submission, service availability checks, and live competition support, contributing to the team's first-place result.",

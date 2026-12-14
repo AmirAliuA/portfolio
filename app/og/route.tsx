@@ -7,7 +7,7 @@ export const size = {
   height: 630,
 };
 
-const DEFAULT_TITLE = "Amir Aliu - Full Stack Developer";
+const DEFAULT_TITLE = "Amir Aliu";
 const DEFAULT_DESCRIPTION =
   "Cybersecurity practitioner focused on vulnerability research and CTF competitions.";
 const TITLE_MAX_LENGTH = 90;
