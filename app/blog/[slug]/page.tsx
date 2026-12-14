@@ -1,25 +1,39 @@
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Twitter, Linkedin, Facebook } from "lucide-react";
 
 import { CustomMDX } from "@/components/mdx";
+import { MDXImageLightbox } from "@/components/mdx/MDXImageLightbox";
 import { BlogReadingProgress } from "@/components/blog/BlogReadingProgress";
-import { BlogTableOfContents } from "@/components/blog/BlogTableOfContents";
+import { ArticleToc } from "@/components/blog/ArticleToc";
 import {
   extractPostDescription,
   extractTableOfContents,
   stripFirstMatchingImageFromContent,
 } from "@/lib/blog-content";
 import { getBlogListingPosts, getBlogPosts, getWriteupPosts } from "@/lib/getBlogs";
-import { calculateReadingTime, formatDate } from "@/lib/utils";
+import { calculateReadingTime } from "@/lib/utils";
+import { normalizeArticleBody } from "@/lib/article";
 import { baseUrl } from "@/app/sitemap";
 import { BlogPost, BlogPageProps } from "@/types/types";
 import { tinyBlurDataURL } from "@/lib/image";
 import { toSafeHttpUrl } from "@/lib/url-safety";
 import { getBlogHreflangAlternates, getOpenGraphLocales } from "@/lib/blog-hreflang";
+import { createDateFormatter } from "@/lib/dates";
+import { notFoundMetadata } from "@/lib/notFoundMetadata";
 
 const RELATED_POST_LIMIT = 3;
+
+const dateFormatter = createDateFormatter({
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatPostDate(date: string) {
+  return dateFormatter.format(new Date(`${date.slice(0, 10)}T00:00:00Z`));
+}
 
 function toAbsoluteImageUrl(image?: string) {
   if (!image) return undefined;
@@ -86,7 +100,7 @@ export async function generateMetadata({ params }: BlogPageProps) {
   const posts = getBlogPosts();
   const post = posts.find((entry) => entry.slug === slug);
 
-  if (!post) return;
+  if (!post) return notFoundMetadata;
 
   const {
     title,
@@ -146,7 +160,7 @@ export default async function Blog({ params }: BlogPageProps) {
 
   if (!post) {
     const writeup = getWriteupPosts().find((entry) => entry.slug === slug);
-    if (writeup) redirect(`/writeups/${slug}`);
+    if (writeup) redirect(`/ctf-writeups/${slug}`);
     notFound();
   }
 
@@ -157,11 +171,12 @@ export default async function Blog({ params }: BlogPageProps) {
   const albanianSlug =
     post.metadata.translationSlugs?.al ?? (currentLanguage === "al" ? post.slug : undefined);
   const hasLanguageSwitch = Boolean(englishSlug && albanianSlug);
-  const contentForRender = stripFirstMatchingImageFromContent(
-    post.content,
-    post.metadata.image
+  const contentForRender = normalizeArticleBody(
+    stripFirstMatchingImageFromContent(post.content, post.metadata.image)
   );
-  const tableOfContents = extractTableOfContents(contentForRender);
+  const tableOfContents = extractTableOfContents(contentForRender).filter(
+    (item) => item.level === 2 || item.level === 3
+  );
   const safeDescription =
     post.metadata.description ?? post.metadata.summary ?? extractPostDescription(post.content);
   const relatedPosts = getRelatedPosts(post);
@@ -219,227 +234,204 @@ export default async function Blog({ params }: BlogPageProps) {
   };
 
   const postUrl = `${baseUrl}/blog/${post.slug}`;
-  const shareText = post.metadata.title;
+  const shareLinks = [
+    {
+      label: "X",
+      href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+        post.metadata.title
+      )}&url=${encodeURIComponent(postUrl)}`,
+    },
+    {
+      label: "LinkedIn",
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`,
+    },
+  ];
 
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    shareText
-  )}&url=${encodeURIComponent(postUrl)}`;
-
-  const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-    postUrl
-  )}`;
-
-  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-    postUrl
-  )}`;
+  // A summary that only repeats the title adds nothing under it.
+  const summary = post.metadata.summary?.trim();
+  const showSummary =
+    summary && !post.metadata.title.toLowerCase().includes(summary.toLowerCase());
+  const tags = post.metadata.tags ?? [];
 
   return (
-    <article
-      data-blog-post="true"
-      className="mx-auto w-full max-w-6xl px-4 pb-24 pt-16 sm:px-6 lg:px-10"
-    >
+    <>
+      {/* Outside the translated wrapper: a transform would pin this "fixed" bar to the wrapper. */}
       <BlogReadingProgress />
+      <div className="blog-post-route relative w-full lg:left-1/2 lg:w-[min(100vw-2rem,72rem)] lg:-translate-x-1/2">
+        <div className="mx-auto grid max-w-[64rem] gap-16 xl:grid-cols-[minmax(0,1fr)_13rem]">
+          <article data-blog-post="true" className="mx-auto w-full min-w-0 max-w-[46rem] pb-16">
+            <script
+              type="application/ld+json"
+              suppressHydrationWarning
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+            />
+            <script
+              type="application/ld+json"
+              suppressHydrationWarning
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+            />
 
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleSchema),
-        }}
-      />
+            <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+              <Link href="/blog" className="transition-colors hover:text-foreground">
+                Blog
+              </Link>
+            </nav>
 
-      <header className="mb-12">
-        <h1 className="mb-6 text-3xl font-bold leading-[1.15] tracking-tight md:text-4xl">
-          {post.metadata.title}
-        </h1>
+            <header className="mt-5">
+              <h1 className="text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-[2.75rem] md:leading-[1.1]">
+                {post.metadata.title}
+              </h1>
+              {showSummary && (
+                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{summary}</p>
+              )}
 
-        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-          <span>Amir Aliu</span>
-          <span>|</span>
-          <span>{formatDate(post.metadata.publishedAt)}</span>
-          <span>|</span>
-          <span>
-            {readingTime} {readingTime === 1 ? "min" : "mins"} read
-          </span>
-        </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-border py-3 text-sm text-muted-foreground">
+                <p className="flex flex-wrap gap-x-4 gap-y-1">
+                  <span>{formatPostDate(post.metadata.publishedAt)}</span>
+                  <span>{readingTime} min read</span>
+                </p>
+                {hasLanguageSwitch && (
+                  <div
+                    role="group"
+                    aria-label="Language"
+                    className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border p-0.5 text-xs"
+                  >
+                    {[
+                      { code: "en", label: "English", slug: englishSlug, lang: "en" },
+                      { code: "al", label: "Shqip", slug: albanianSlug, lang: "sq" },
+                    ].map((option) => {
+                      const active = currentLanguage === option.code;
+                      return (
+                        <Link
+                          key={option.code}
+                          href={`/blog/${option.slug}`}
+                          hrefLang={option.lang}
+                          lang={option.lang}
+                          aria-current={active ? "page" : undefined}
+                          className={`rounded-full px-3 py-1 transition-colors ${
+                            active
+                              ? "bg-foreground font-medium text-background"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {option.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
-        {hasLanguageSwitch && (
-          <div className="mt-5 flex items-center gap-2">
-            <span className="text-xs uppercase tracking-wide text-muted-foreground">Language</span>
-            <Link
-              href={`/blog/${englishSlug}`}
-              className={`rounded-none border px-3 py-1 text-xs font-medium transition ${
-                currentLanguage === "en"
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              }`}
+              {tags.length > 0 && (
+                <ul aria-label="Tags" className="mt-4 flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </header>
+
+            {/* One viewer for the hero and every image in the post. */}
+            <MDXImageLightbox>
+            {post.metadata.image && (
+              <figure className="mt-10 overflow-hidden rounded-lg border border-border bg-muted/30">
+                {heroFit === "cover" ? (
+                  <Image
+                    src={post.metadata.image}
+                    alt={post.metadata.title}
+                    width={1600}
+                    height={900}
+                    sizes="(min-width: 768px) 736px, 100vw"
+                    className="h-auto w-full object-cover"
+                    placeholder="blur"
+                    blurDataURL={tinyBlurDataURL}
+                    priority
+                  />
+                ) : (
+                  // Logos and small images keep their own size instead of being stretched.
+                  <span className="flex items-center justify-center px-6 py-10">
+                    <Image
+                      src={post.metadata.image}
+                      alt={post.metadata.title}
+                      width={0}
+                      height={0}
+                      sizes="736px"
+                      className="h-auto max-h-[20rem] w-auto max-w-full"
+                      priority
+                    />
+                  </span>
+                )}
+              </figure>
+            )}
+
+            <div
+              data-blog-content="true"
+              className="article-body prose mt-12 max-w-none prose-neutral dark:prose-invert"
             >
-              EN
-            </Link>
-            <Link
-              href={`/blog/${albanianSlug}`}
-              className={`rounded-none border px-3 py-1 text-xs font-medium transition ${
-                currentLanguage === "al"
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              }`}
-            >
-              AL
-            </Link>
-          </div>
-        )}
-      </header>
+              <CustomMDX source={contentForRender} lightbox={false} />
+            </div>
+            </MDXImageLightbox>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3">
-        <a
-          href={twitterUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share this post on X"
-          className="
-            flex items-center gap-2
-            rounded-md border border-border
-            px-3 py-1.5 text-xs
-            transition-all duration-200
-            hover:bg-accent
-          "
-        >
-          <Twitter size={14} />
-          Share
-        </a>
+            <footer className="mt-16 border-t border-border pt-8">
+              {relatedPosts.length > 0 && (
+                <section aria-labelledby="more-writing">
+                  <h2 id="more-writing" className="text-sm font-medium text-foreground">
+                    More blog posts
+                  </h2>
+                  <ul className="mt-3">
+                    {relatedPosts.map((relatedPost) => (
+                      <li key={relatedPost.slug} className="border-b border-border/60 last:border-b-0">
+                        <Link
+                          href={`/blog/${relatedPost.slug}`}
+                          className="group grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[7rem_1fr]"
+                        >
+                          <span className="text-sm tabular-nums text-muted-foreground">
+                            {formatPostDate(relatedPost.metadata.publishedAt)}
+                          </span>
+                          <span className="text-sm text-foreground transition-colors underline-offset-4 group-hover:underline group-hover:decoration-foreground/40">
+                            {relatedPost.metadata.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-        <a
-          href={linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share this post on LinkedIn"
-          className="
-            flex items-center gap-2
-            rounded-md border border-border
-            px-3 py-1.5 text-xs
-            transition-all duration-200
-            hover:bg-accent
-          "
-        >
-          <Linkedin size={14} />
-          Share
-        </a>
-
-        <a
-          href={facebookUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share this post on Facebook"
-          className="
-            flex items-center gap-2
-            rounded-md border border-border
-            px-3 py-1.5 text-xs
-            transition-all duration-200
-            hover:bg-accent
-          "
-        >
-          <Facebook size={14} />
-          Share
-        </a>
-      </div>
-
-      {post.metadata.image && (
-        <div
-          className={`mb-14 overflow-hidden rounded-md border border-border/60 ${
-            heroFit === "cover" ? "bg-muted/30 p-0" : "bg-muted/20 p-2 sm:p-3"
-          }`}
-        >
-          <Image
-            src={post.metadata.image}
-            alt={post.metadata.title}
-            width={1600}
-            height={900}
-            sizes="(min-width: 1024px) 1024px, 100vw"
-            className={
-              heroFit === "cover"
-                ? "h-64 w-full object-cover sm:h-[28rem]"
-                : "h-auto max-h-[18rem] w-full object-contain sm:max-h-[24rem]"
-            }
-            placeholder="blur"
-            blurDataURL={tinyBlurDataURL}
-            priority
-          />
-        </div>
-      )}
-
-      <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_15rem]">
-        <div
-          data-blog-content="true"
-          className="prose prose-lg max-w-none min-w-0 prose-neutral dark:prose-invert"
-        >
-          <CustomMDX source={contentForRender} />
-        </div>
-        <BlogTableOfContents headings={tableOfContents} />
-      </div>
-
-      {relatedPosts.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-lg font-semibold tracking-tight">Related Posts</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedPosts.map((relatedPost) => {
-              const relatedSummary =
-                relatedPost.metadata.summary ?? relatedPost.metadata.description ?? "";
-              const relatedReadingTime =
-                relatedPost.metadata.readingTime ?? calculateReadingTime(relatedPost.content);
-
-              return (
-                <Link
-                  key={relatedPost.slug}
-                  href={`/blog/${relatedPost.slug}`}
-                  className="group rounded-md border border-border/70 bg-muted/20 p-4 transition hover:border-border hover:bg-muted/35"
-                >
-                  <p className="text-xs text-muted-foreground">
-                    {formatDate(relatedPost.metadata.publishedAt)} | {relatedReadingTime}{" "}
-                    {relatedReadingTime === 1 ? "min" : "mins"} read
-                  </p>
-                  <h3 className="mt-2 line-clamp-2 text-sm font-semibold text-foreground/90 transition group-hover:text-foreground">
-                    {relatedPost.metadata.title}
-                  </h3>
-                  {relatedSummary ? (
-                    <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">{relatedSummary}</p>
-                  ) : null}
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+                <Link href="/blog" className="transition-colors hover:text-foreground">
+                  All posts
                 </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                <span className="flex items-center gap-4">
+                  Share
+                  {shareLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-foreground underline-offset-4 hover:underline"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </span>
+              </div>
+            </footer>
+          </article>
 
-      <aside className="mt-12 rounded-md border border-border/70 bg-muted/20 p-4 sm:p-5">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Explore More</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link
-            href="/projects"
-            className="rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            Related Projects
-          </Link>
-          <Link
-            href="/certifications"
-            className="rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            Security Certifications
-          </Link>
-          <Link
-            href="/blog"
-            className="rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition hover:bg-accent hover:text-accent-foreground"
-          >
-            Back to Blog
-          </Link>
+          <aside className="hidden pt-24 xl:block">
+            <div className="sticky top-24">
+              <ArticleToc items={tableOfContents} />
+            </div>
+          </aside>
         </div>
-      </aside>
-    </article>
+      </div>
+    </>
   );
 }

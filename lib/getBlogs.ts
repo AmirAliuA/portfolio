@@ -17,6 +17,17 @@ type Metadata = {
   availableLanguages?: BlogLanguage[];
   translationSlugs?: Partial<Record<BlogLanguage, string>>;
   heroFit?: "cover" | "contain";
+} & CtfEventFields;
+
+/** Optional event details shown at the top of a CTF writeup collection. */
+type CtfEventFields = {
+  organizer?: string;
+  organizerUrl?: string;
+  team?: string;
+  teamUrl?: string;
+  placement?: string;
+  platform?: string;
+  ctftime?: string;
 };
 
 export type BlogLanguage = "en" | "al";
@@ -32,9 +43,10 @@ type FrontmatterKey =
   | "image"
   | "language"
   | "translationKey"
-  | "heroFit";
+  | "heroFit"
+  | keyof CtfEventFields;
 
-const FRONTMATTER_KEYS = new Set<keyof Metadata>([
+const FRONTMATTER_KEYS = new Set<FrontmatterKey>([
   "title",
   "publishedAt",
   "summary",
@@ -46,6 +58,13 @@ const FRONTMATTER_KEYS = new Set<keyof Metadata>([
   "language",
   "translationKey",
   "heroFit",
+  "organizer",
+  "organizerUrl",
+  "team",
+  "teamUrl",
+  "placement",
+  "platform",
+  "ctftime",
 ]);
 
 const TAG_ALIASES: Record<string, string> = {
