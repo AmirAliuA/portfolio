@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, FileText } from "lucide-react";
+import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
+import { SiHackthebox, SiTryhackme } from "react-icons/si";
 
-import TechStack from "@/components/sections/TechStack";
+import { MDXImageLightbox } from "@/components/mdx/MDXImageLightbox";
+
+import SectionHeading from "@/components/sections/SectionHeading";
 import { baseUrl } from "@/app/sitemap";
 import {
   webdev,
@@ -17,10 +23,10 @@ import { certifications, countCertificationsByCategory } from "@/data/certificat
 import { getBlogListingPosts } from "@/lib/getBlogs";
 
 const description =
-  "Cybersecurity practitioner and vulnerability researcher based in Gjilan, Kosovo, focused on offensive security, reverse engineering, and web security.";
+  "Cybersecurity practitioner and vulnerability researcher based in Kosovo, focused on offensive security, reverse engineering, and web security.";
 
 export const metadata: Metadata = {
-  title: "About | Amir Aliu",
+  title: "About",
   description,
   openGraph: {
     title: "About | Amir Aliu",
@@ -55,86 +61,105 @@ export const metadata: Metadata = {
   },
 };
 
-function getExperienceYears() {
-  const thisYear = new Date().getFullYear();
+function getStartYear() {
   const startYears = experience
     .map((item) => Number.parseInt(item.start, 10))
     .filter((value) => Number.isFinite(value));
 
-  if (!startYears.length) return 0;
-
-  const earliestYear = Math.min(...startYears);
-  return Math.max(0, thisYear - earliestYear + 1);
+  return startYears.length ? Math.min(...startYears) : undefined;
 }
+
+const focusAreas = [
+  {
+    title: "Vulnerability research",
+    description:
+      "Analysing real systems, reproducing edge cases, and documenting impact with practical guidance on fixing it.",
+    href: "/research",
+  },
+  {
+    title: "CTFs and offensive practice",
+    description:
+      "Using CTF workflows to sharpen exploitation, forensics, and problem solving under pressure.",
+    href: "/ctf-writeups",
+  },
+  {
+    title: "Software development",
+    description:
+      "Building websites, web apps, browser extensions and other software, from the first idea to deployment.",
+    href: "/projects",
+  },
+];
+
+const interests = [
+  "Offensive tools",
+  "Browser extension security",
+  "CTF infrastructure",
+  "Responsible disclosure",
+];
+
+const toolGroups = [
+  { title: "Operating systems", items: operatingSystems },
+  { title: "Languages and frameworks", items: webdev },
+  { title: "Tools", items: tools },
+  { title: "Databases", items: database },
+  { title: "DevOps", items: devops },
+  { title: "Game development", items: gamedev },
+];
+
+const profiles = [
+  { label: "GitHub", handle: "amiraliuks", href: "https://github.com/amiraliuks", Icon: FaGithub },
+  { label: "LinkedIn", handle: "amiraliu", href: "https://www.linkedin.com/in/amiraliu/", Icon: FaLinkedin },
+  { label: "Hack The Box", handle: "830466", href: "https://app.hackthebox.com/users/830466", Icon: SiHackthebox },
+  { label: "TryHackMe", handle: "amiraliu", href: "https://tryhackme.com/p/amiraliu", Icon: SiTryhackme },
+  { label: "X", handle: "amiraliuks", href: "https://x.com/amiraliuks", Icon: FaTwitter },
+  { label: "Resume", handle: "PDF", href: "/amir-aliu-resume.pdf", Icon: FileText },
+];
+
+const photos = [
+  {
+    src: "/blog-posts/bsides-prishtina-2026/podium.jpg",
+    width: 1080,
+    height: 720,
+    alt: "On stage with the KSAL Cyber Team after finishing 2nd at the BSides Prishtina 2026 CTF",
+    caption: "2nd place with KSAL Cyber Team at BSides Prishtina 2026",
+    href: "/blog/bsides-prishtina-2026",
+  },
+  {
+    src: "/blog-posts/bsides-prishtina-2026/first-day.jpg",
+    width: 855,
+    height: 571,
+    alt: "The main stage on the first day of BSides Prishtina 2026",
+    caption: "First day of BSides Prishtina 2026",
+    href: "/blog/bsides-prishtina-2026",
+  },
+  {
+    src: "/certifications/badges/KOSOVA-AD.webp",
+    width: 2400,
+    height: 1642,
+    alt: "Certificate from the Kosova and Luxembourg Capture the Flag Attack/Defense workshop",
+    caption: "Attack/Defense CTF with Kosovo Cyber Team and Team Luxembourg",
+    href: "/certifications",
+  },
+];
 
 export default function AboutPage() {
   const posts = getBlogListingPosts();
   const certificationCounts = countCertificationsByCategory(certifications);
-  const experienceYears = getExperienceYears();
+  const startYear = getStartYear();
 
-  const highlights = [
-    { label: "Years Building", value: `${experienceYears}+` },
-    { label: "Projects Shipped", value: `${projects.length}` },
-    { label: "Professional Certs", value: `${certificationCounts.professional}` },
-    { label: "CTF Credentials", value: `${certificationCounts.ctf}` },
-    { label: "Published Posts", value: `${posts.length}` },
-  ];
-
-  const focusAreas = [
-    {
-      title: "Vulnerability Research",
-      description:
-        "Analyzing real systems, reproducing edge cases, and documenting impact with practical mitigation guidance.",
-    },
-    {
-      title: "CTF and Offensive Practice",
-      description:
-        "Using CTF-style workflows to sharpen exploitation, forensics, and iterative problem-solving under pressure.",
-    },
-    {
-      title: "Product Engineering",
-      description:
-        "Building and shipping products like writeupify.app end-to-end, from architecture to deployment, with secure defaults and maintainable code.",
-    },
-  ];
-
-  const trustLinks = [
-    { label: "GitHub", href: "https://github.com/amiraliuks", note: "Code and open-source work" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/amiraliu/", note: "Professional profile" },
-    {
-      label: "Hack The Box",
-      href: "https://app.hackthebox.com/users/830466",
-      note: "Hands-on labs and challenges",
-    },
-    { label: "TryHackMe", href: "https://tryhackme.com/p/amiraliu", note: "Learning paths and CTF practice" },
-    { label: "Resume", href: "/amir-aliu-resume.pdf", note: "PDF version" },
-  ];
-
-  const currentInterests = [
-    "CMS security",
-    "Browser extension security",
-    "CTF infrastructure",
-    "Responsible disclosure",
-    "Defensive tooling",
-    "Writeup workflows",
+  const stats = [
+    { value: projects.length, label: "projects", href: "/projects" },
+    { value: posts.length, label: "blog posts", href: "/blog" },
+    { value: certificationCounts.ctf, label: "CTFs", href: "/certifications" },
+    { value: certificationCounts.professional, label: "courses", href: "/certifications" },
   ];
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: baseUrl,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "About",
-        item: `${baseUrl}/about`,
-      },
+      { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+      { "@type": "ListItem", position: 2, name: "About", item: `${baseUrl}/about` },
     ],
   };
 
@@ -143,12 +168,12 @@ export default function AboutPage() {
     "@type": "Person",
     name: "Amir Aliu",
     url: baseUrl,
-    jobTitle: "Cybersecurity Practitioner and Full-Stack Developer",
-    sameAs: trustLinks.filter((item) => item.href.startsWith("http")).map((item) => item.href),
+    jobTitle: "Cybersecurity Practitioner and Vulnerability Researcher",
+    sameAs: profiles.filter((item) => item.href.startsWith("http")).map((item) => item.href),
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-20 pt-10 sm:px-6">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
@@ -158,125 +183,167 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
 
-      <section className="rounded-lg border border-border/70 bg-muted/20 p-6 sm:p-8">
-        <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">About</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Amir Aliu</h1>
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Cybersecurity practitioner and vulnerability researcher based in Gjilan, Kosovo. I focus on vulnerability research, bug bounty hunting, and offensive security with findings spanning CVE submissions, CMS vulnerabilities, and responsible disclosures across multiple platforms.
-        </p>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          I am a participant of Kosovo Cyber Team 2026 and a core member of KSAL Cyber Team & KSAL Research Team, focusing on reverse engineering, web security, and CTF competition. 
-        </p>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          I also founded writeupify.app, a collaborative platform for cybersecurity writeups and structured vulnerability documentation.
-        </p>
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold tracking-tight">Highlights</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {highlights.map((item) => (
-            <article
-              key={item.label}
-              className="rounded-md border border-border/70 bg-muted/15 px-4 py-3"
-            >
-              <p className="text-xl font-semibold leading-none text-foreground">{item.value}</p>
-              <p className="mt-2 text-[11px] uppercase tracking-wide text-muted-foreground">
-                {item.label}
-              </p>
-            </article>
-          ))}
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">About</h1>
+        <div className="mt-4 space-y-4 text-base leading-relaxed text-foreground/80">
+          <p>
+            I&apos;m Amir, a cybersecurity practitioner and vulnerability researcher from Kosovo.
+            Most of my time goes into vulnerability research, bug bounty hunting and
+            offensive security, with findings that include CVEs, CMS vulnerabilities and
+            responsible disclosures across several platforms.
+          </p>
+          <p>
+            I was a participant of Kosovo Cyber Team 2026, and I&apos;m a core member of the KSAL
+            Cyber Team and KSAL Research Team, where I work on reverse engineering, web security
+            and CTFs.
+          </p>
         </div>
+
+        <ul
+          aria-label="Snapshot"
+          className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground"
+        >
+          {stats.map((stat) => (
+            <li key={stat.label} className="whitespace-nowrap">
+              <Link href={stat.href} className="transition-colors hover:text-foreground">
+                <span className="font-medium tabular-nums text-foreground">{stat.value}</span>{" "}
+                {stat.label}
+              </Link>
+            </li>
+          ))}
+          {startYear && (
+            <li className="whitespace-nowrap">
+              Building since{" "}
+              <span className="font-medium tabular-nums text-foreground">{startYear}</span>
+            </li>
+          )}
+        </ul>
+      </header>
+
+      <section className="mt-12" aria-labelledby="about-photos">
+        <SectionHeading id="about-photos">Photos</SectionHeading>
+        <MDXImageLightbox>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 pt-2">
+            {photos.map((photo, index) => (
+              <figure key={photo.src} className={index === 0 ? "col-span-2" : undefined}>
+                <div className="overflow-hidden rounded-md border border-border/60 bg-muted">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    sizes={index === 0 ? "(min-width: 768px) 672px, 100vw" : "(min-width: 768px) 336px, 50vw"}
+                    priority={index === 0}
+                    className="aspect-[3/2] h-auto w-full object-cover"
+                  />
+                </div>
+                <figcaption className="mt-2 text-sm text-muted-foreground">
+                  <Link
+                    href={photo.href}
+                    data-no-lightbox
+                    className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  >
+                    {photo.caption}
+                  </Link>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </MDXImageLightbox>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold tracking-tight">Current Focus</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <section className="mt-12" aria-labelledby="about-focus">
+        <SectionHeading id="about-focus">What I work on</SectionHeading>
+        <ul>
           {focusAreas.map((area) => (
-            <article
-              key={area.title}
-              className="rounded-md border border-border/70 bg-muted/15 p-4"
-            >
-              <h3 className="text-sm font-semibold text-foreground">{area.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{area.description}</p>
-            </article>
+            <li key={area.title} className="border-b border-border/60 last:border-b-0">
+              <Link href={area.href} className="group block py-3">
+                <span className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-medium text-foreground underline-offset-4 group-hover:underline group-hover:decoration-foreground/40">
+                    {area.title}
+                  </span>
+                  <ArrowUpRight
+                    className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+                    aria-hidden
+                  />
+                </span>
+                <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
+                  {area.description}
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
 
-      <section className="mt-10 rounded-md border border-border/70 bg-muted/10 p-4">
-        <h2 className="text-lg font-semibold tracking-tight">Current Interests</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          The areas I am actively sharpening through projects, research, writeups, and community work.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {currentInterests.map((interest) => (
-            <span
+        <p className="mt-6 text-sm text-muted-foreground">Currently interested in</p>
+        <ul aria-label="Current interests" className="mt-2 flex flex-wrap gap-2">
+          {interests.map((interest) => (
+            <li
               key={interest}
-              className="rounded-sm border border-border bg-background px-2.5 py-1 text-xs text-muted-foreground"
+              className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground"
             >
               {interest}
-            </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-12" aria-labelledby="about-tools">
+        <SectionHeading id="about-tools">Tools I use</SectionHeading>
+        <div className="space-y-8 pt-2">
+          {toolGroups.map((group) => (
+            <div key={group.title}>
+              <h3 className="text-sm text-muted-foreground">{group.title}</h3>
+              <ul className="mt-1">
+                {group.items.map((tool) => (
+                  <li
+                    key={tool.name}
+                    className="grid gap-x-6 gap-y-0.5 border-b border-border/60 py-2.5 text-sm last:border-b-0 sm:grid-cols-[8rem_1fr]"
+                  >
+                    <span className="inline-flex items-center gap-2 font-medium text-foreground [&_svg]:!size-4 [&_svg]:!text-muted-foreground">
+                      {tool.icon}
+                      {tool.name}
+                    </span>
+                    <span className="text-muted-foreground">{tool.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="mt-10 border-t border-border/60 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight">Technologies and Tools</h2>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          These reflect how I use each tool in real projects, not generic definitions.
-        </p>
-
-        <p className="mt-4 text-lg font-semibold tracking-tight-foreground sm:text-base">Operating Systems</p>
-        <div className="mt-3">
-          <TechStack techStack={operatingSystems} />
-        </div>
-
-        <p className="mt-6 text-lg font-semibold tracking-tight-foreground sm:text-base">Web and Software Development</p>
-        <div className="mt-3">
-          <TechStack techStack={webdev} />
-        </div>
-
-        <p className="mt-6 text-lg font-semibold tracking-tight-foreground sm:text-base">Game Development</p>
-        <div className="mt-3">
-          <TechStack techStack={gamedev} />
-        </div>
-
-        <p className="mt-6 text-lg font-semibold tracking-tight-foreground sm:text-base">Tools and Platforms</p>
-        <div className="mt-3">
-          <TechStack techStack={tools} />
-        </div>
-
-        <p className="mt-6 text-lg font-semibold tracking-tight-foreground sm:text-base">Database and Storage</p>
-        <div className="mt-3">
-          <TechStack techStack={database} />
-        </div>
-        
-        <p className="mt-6 text-lg font-semibold tracking-tight-foreground sm:text-base">DevOps and Cloud</p>
-        <div className="mt-3">
-          <TechStack techStack={devops} />
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold tracking-tight">Trust and Profiles</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {trustLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.href.startsWith("http") ? "_blank" : undefined}
-              rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group rounded-md border border-border/70 bg-muted/15 p-4 transition-colors hover:bg-muted/30"
-            >
-              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                {link.label}
-                <ExternalLink className="h-3.5 w-3.5 text-muted-foreground transition group-hover:text-foreground" />
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">{link.note}</p>
-            </a>
-          ))}
-        </div>
+      <section className="mt-12" aria-labelledby="about-profiles">
+        <SectionHeading id="about-profiles">Elsewhere</SectionHeading>
+        <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+          {profiles.map((profile) => {
+            const external = profile.href.startsWith("http");
+            return (
+              <li key={profile.label} className="border-b border-border/60">
+                <a
+                  href={profile.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  className="group flex items-center justify-between gap-4 py-3 text-sm"
+                >
+                  <span className="inline-flex items-center gap-2.5 text-foreground">
+                    <profile.Icon
+                      className="size-4 text-muted-foreground transition-colors group-hover:text-foreground"
+                      aria-hidden
+                    />
+                    <span className="underline-offset-4 group-hover:underline group-hover:decoration-foreground/40">
+                      {profile.label}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-muted-foreground transition-colors group-hover:text-foreground">
+                    {profile.handle}
+                    <ArrowUpRight className="size-3" aria-hidden />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </div>
   );
